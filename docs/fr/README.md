@@ -202,6 +202,47 @@ data:
   entity_id: sensor.octo_org_example_derniere_version
 ```
 
+### `github_watch.add_watch`
+
+Ajoute une veille depuis un script ou une automatisation, avec les mêmes
+vérifications que le formulaire de la page de l'intégration (le dépôt ou le
+ticket doit exister). Elle renvoie `watch_id` et `title`.
+
+| Champ | Types | Description |
+|---|---|---|
+| `type` | tous | `release`, `issue` ou `keyword`. |
+| `repository` | version, mot-clé | `owner/repo` ou l'URL du dépôt. |
+| `issue` | ticket | `owner/repo#123` ou l'URL du ticket ou de la pull request. |
+| `keywords` / `regex` | mot-clé | Mots-clés, ou une expression régulière. |
+| `case_sensitive` | mot-clé | Par défaut `false`. |
+| `include_prereleases` | version, mot-clé | Par défaut `false`. |
+| `name`, `instruction`, `notify`, `interval` | tous | Comme dans le formulaire. |
+
+```yaml
+action: github_watch.add_watch
+data:
+  type: issue
+  issue: https://github.com/octo-org/example/issues/7
+  instruction: Repasser l'image en latest après la mise à jour
+response_variable: veille
+```
+
+### `github_watch.get_release_notes`
+
+Renvoie les notes d'une version, par exemple pour les résumer avec une tâche
+d'IA ou les envoyer. Indiquez une veille (`entity_id`, une entité quelconque de
+la veille) ou un `repository`, et éventuellement un `tag` (par défaut : la
+dernière version). La réponse contient `repository`, `tag`, `name`, `url`,
+`published_at`, `prerelease` et `body` (texte Markdown).
+
+```yaml
+action: github_watch.get_release_notes
+data:
+  repository: octo-org/example
+  tag: v1.2.0
+response_variable: notes
+```
+
 ## Carte Lovelace
 
 L'intégration charge elle-même sa carte : aucune ressource à ajouter. Après

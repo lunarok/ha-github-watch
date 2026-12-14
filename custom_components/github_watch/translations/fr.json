@@ -393,6 +393,39 @@
     }
   },
   "exceptions": {
+    "add_watch_already_configured": {
+      "message": "Cette veille existe déjà."
+    },
+    "add_watch_cannot_connect": {
+      "message": "Impossible de joindre GitHub."
+    },
+    "add_watch_failed": {
+      "message": "La veille n'a pas été ajoutée : {error}"
+    },
+    "add_watch_invalid_auth": {
+      "message": "GitHub a refusé le jeton."
+    },
+    "add_watch_invalid_issue": {
+      "message": "Le ticket n'est pas valide : utilisez owner/repo#123 ou son URL."
+    },
+    "add_watch_invalid_regex": {
+      "message": "L'expression régulière n'est pas valide."
+    },
+    "add_watch_invalid_repository": {
+      "message": "Le dépôt n'est pas valide : utilisez owner/repo ou son URL."
+    },
+    "add_watch_missing": {
+      "message": "Le champ {field} est obligatoire pour une veille de type {type}."
+    },
+    "add_watch_no_keyword": {
+      "message": "Indiquez des mots-clés ou une expression régulière."
+    },
+    "add_watch_not_found": {
+      "message": "GitHub ne trouve pas ce dépôt, ce ticket ou cette pull request."
+    },
+    "add_watch_rate_limited": {
+      "message": "Limite de GitHub atteinte : réessayez plus tard."
+    },
     "cannot_connect": {
       "message": "Impossible de joindre GitHub : {error}"
     },
@@ -410,6 +443,12 @@
     },
     "rate_limited": {
       "message": "Limite de requêtes GitHub atteinte jusqu'à {reset}."
+    },
+    "release_not_found": {
+      "message": "Aucune version {tag} trouvée dans {repository}."
+    },
+    "release_notes_no_repository": {
+      "message": "Indiquez une veille ou un dépôt."
     }
   },
   "issues": {
@@ -451,6 +490,74 @@
         }
       }
     },
+    "add_watch": {
+      "name": "Ajouter une veille",
+      "description": "Ajoute une veille, avec les mêmes vérifications que le formulaire de la page de l'intégration. Renvoie l'ID et le titre de la veille.",
+      "fields": {
+        "case_sensitive": {
+          "name": "Sensible à la casse",
+          "description": "Chercher en respectant la casse (mot-clé)."
+        },
+        "include_prereleases": {
+          "name": "Préversions",
+          "description": "Suivre aussi les préversions (version et mot-clé)."
+        },
+        "instruction": {
+          "name": "Consigne",
+          "description": "Ce qu'il faut faire quand la veille change."
+        },
+        "interval": {
+          "name": "Vérifier toutes les",
+          "description": "Heures entre deux vérifications."
+        },
+        "issue": {
+          "name": "Ticket ou pull request",
+          "description": "owner/repo#123 ou son URL (ticket)."
+        },
+        "keywords": {
+          "name": "Mots-clés",
+          "description": "Mots cherchés dans les notes de version (mot-clé)."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom de la veille. Vide : le dépôt ou le ticket."
+        },
+        "notify": {
+          "name": "Notifier",
+          "description": "Envoyer une notification quand la veille change."
+        },
+        "regex": {
+          "name": "Expression régulière",
+          "description": "Cherchée à la place des mots-clés (mot-clé)."
+        },
+        "repository": {
+          "name": "Dépôt",
+          "description": "owner/repo ou l'URL du dépôt (version et mot-clé)."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Sorte de veille : version, ticket ou pull request, mot-clé dans les notes de version."
+        }
+      }
+    },
+    "get_release_notes": {
+      "name": "Lire les notes de version",
+      "description": "Renvoie les notes d'une version (texte, lien), par exemple pour les résumer. Sans tag, la dernière version.",
+      "fields": {
+        "entity_id": {
+          "name": "Veille",
+          "description": "Une entité quelconque d'une veille : son dépôt est utilisé."
+        },
+        "repository": {
+          "name": "Dépôt",
+          "description": "owner/repo ou l'URL du dépôt, à la place d'une veille."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "Tag de la version. Vide : la dernière version."
+        }
+      }
+    },
     "refresh": {
       "description": "Vérifier maintenant des veilles sur GitHub. Sans entité, toutes les veilles sont vérifiées.",
       "fields": {
@@ -460,6 +567,15 @@
         }
       },
       "name": "Actualiser"
+    }
+  },
+  "selector": {
+    "watch_type": {
+      "options": {
+        "release": "Version d'un dépôt",
+        "issue": "Ticket ou pull request",
+        "keyword": "Mot-clé dans les notes de version"
+      }
     }
   }
 }

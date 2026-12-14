@@ -198,6 +198,47 @@ data:
   entity_id: sensor.octo_org_example_latest_release
 ```
 
+### `github_watch.add_watch`
+
+Adds a watch from a script or an automation, with the same checks as the form
+of the integration page (the repository or the issue must exist). It returns
+`watch_id` and `title`.
+
+| Field | Types | Description |
+|---|---|---|
+| `type` | all | `release`, `issue` or `keyword`. |
+| `repository` | release, keyword | `owner/repo` or the URL of the repository. |
+| `issue` | issue | `owner/repo#123` or the URL of the issue or pull request. |
+| `keywords` / `regex` | keyword | Keywords, or a regular expression. |
+| `case_sensitive` | keyword | Default `false`. |
+| `include_prereleases` | release, keyword | Default `false`. |
+| `name`, `instruction`, `notify`, `interval` | all | As in the form. |
+
+```yaml
+action: github_watch.add_watch
+data:
+  type: issue
+  issue: https://github.com/octo-org/example/issues/7
+  instruction: Switch the image back to latest after the update
+response_variable: watch
+```
+
+### `github_watch.get_release_notes`
+
+Returns the notes of a release, for example to summarise them with an AI
+task or to send them. Give a watch (`entity_id`, any entity of the watch) or a
+`repository`, and optionally a `tag` (default: the latest release). The
+answer holds `repository`, `tag`, `name`, `url`, `published_at`, `prerelease`
+and `body` (Markdown text).
+
+```yaml
+action: github_watch.get_release_notes
+data:
+  repository: octo-org/example
+  tag: v1.2.0
+response_variable: notes
+```
+
 ## Lovelace card
 
 The integration loads its card itself: there is no resource to add. After the

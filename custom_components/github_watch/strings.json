@@ -393,6 +393,39 @@
     }
   },
   "exceptions": {
+    "add_watch_already_configured": {
+      "message": "This watch already exists."
+    },
+    "add_watch_cannot_connect": {
+      "message": "Cannot reach GitHub."
+    },
+    "add_watch_failed": {
+      "message": "The watch was not added: {error}"
+    },
+    "add_watch_invalid_auth": {
+      "message": "GitHub refused the token."
+    },
+    "add_watch_invalid_issue": {
+      "message": "The issue is not valid: use owner/repo#123 or its URL."
+    },
+    "add_watch_invalid_regex": {
+      "message": "The regular expression is not valid."
+    },
+    "add_watch_invalid_repository": {
+      "message": "The repository is not valid: use owner/repo or its URL."
+    },
+    "add_watch_missing": {
+      "message": "The field {field} is required for a watch of type {type}."
+    },
+    "add_watch_no_keyword": {
+      "message": "Give keywords or a regular expression."
+    },
+    "add_watch_not_found": {
+      "message": "GitHub does not find this repository, issue or pull request."
+    },
+    "add_watch_rate_limited": {
+      "message": "GitHub rate limit reached: try again later."
+    },
     "cannot_connect": {
       "message": "Cannot reach GitHub: {error}"
     },
@@ -410,6 +443,12 @@
     },
     "rate_limited": {
       "message": "GitHub rate limit reached until {reset}."
+    },
+    "release_not_found": {
+      "message": "No release {tag} found in {repository}."
+    },
+    "release_notes_no_repository": {
+      "message": "Give a watch or a repository."
     }
   },
   "issues": {
@@ -451,6 +490,74 @@
         }
       }
     },
+    "add_watch": {
+      "name": "Add a watch",
+      "description": "Adds a watch, with the same checks as the form of the integration page. Returns the ID and the title of the watch.",
+      "fields": {
+        "case_sensitive": {
+          "name": "Case sensitive",
+          "description": "Search with the case (keyword)."
+        },
+        "include_prereleases": {
+          "name": "Pre-releases",
+          "description": "Also follow pre-releases (release and keyword)."
+        },
+        "instruction": {
+          "name": "Instruction",
+          "description": "What to do when the watch changes."
+        },
+        "interval": {
+          "name": "Check every",
+          "description": "Hours between two checks."
+        },
+        "issue": {
+          "name": "Issue or pull request",
+          "description": "owner/repo#123 or its URL (issue)."
+        },
+        "keywords": {
+          "name": "Keywords",
+          "description": "Words searched in the release notes (keyword)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the watch. Empty: the repository or the issue."
+        },
+        "notify": {
+          "name": "Notify",
+          "description": "Send a notification when the watch changes."
+        },
+        "regex": {
+          "name": "Regular expression",
+          "description": "Searched instead of the keywords (keyword)."
+        },
+        "repository": {
+          "name": "Repository",
+          "description": "owner/repo or the URL of the repository (release and keyword)."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Kind of watch: release, issue or pull request, keyword in release notes."
+        }
+      }
+    },
+    "get_release_notes": {
+      "name": "Get release notes",
+      "description": "Returns the notes of a release (text, link), for example to summarise them. Without a tag, the latest release.",
+      "fields": {
+        "entity_id": {
+          "name": "Watch",
+          "description": "Any entity of a watch: its repository is used."
+        },
+        "repository": {
+          "name": "Repository",
+          "description": "owner/repo or the URL of the repository, instead of a watch."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "Tag of the release. Empty: the latest release."
+        }
+      }
+    },
     "refresh": {
       "description": "Check watches on GitHub now. Without an entity, every watch is checked.",
       "fields": {
@@ -460,6 +567,15 @@
         }
       },
       "name": "Refresh"
+    }
+  },
+  "selector": {
+    "watch_type": {
+      "options": {
+        "release": "Release of a repository",
+        "issue": "Issue or pull request",
+        "keyword": "Keyword in release notes"
+      }
     }
   }
 }
