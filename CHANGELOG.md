@@ -7,6 +7,40 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v1.0.0 (2026-12-14)
+
+### English
+
+#### New
+
+- **GitHub Watch 1.0.0.** Every point of the roadmap is delivered: releases, issues and pull requests, keywords in release notes, container images, the Lovelace card, the `update` entities and the actions.
+- From now on, GitHub Watch follows semantic versioning: the watches, entities, events, actions and card options you set up keep working across 1.x releases. A breaking change waits for 2.0.
+- More tests of the registry client (tokens, errors, unusual manifests).
+
+#### Fixes
+
+- None
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- **Veille GitHub 1.0.0.** Toute la feuille de route est livrée : versions, tickets et pull requests, mots-clés dans les notes de version, images de conteneurs, carte Lovelace, entités `update` et actions.
+- Désormais, Veille GitHub suit le versionnage sémantique : les veilles, entités, événements, actions et options de carte que vous avez configurés continuent de fonctionner dans toutes les versions 1.x. Un changement cassant attend la 2.0.
+- Davantage de tests du client des registres (jetons, erreurs, manifestes inhabituels).
+
+#### Corrections
+
+- Aucune
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.4.1 (2026-12-14)
 
 ### English
