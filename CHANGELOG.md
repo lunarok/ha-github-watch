@@ -7,6 +7,42 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.1.0 (2026-12-14)
+
+### English
+
+#### New
+
+- **Version 0.1.0**: first complete version of GitHub Watch. It watches the latest release of a repository, one issue or pull request, and keywords in release notes, with an instruction and a notification per watch.
+- Original icon and logo, shown by Home Assistant and HACS (light and dark themes).
+- Full documentation in English and French: installation, step-by-step configuration, entities, notifications with examples, events, actions, GitHub rate limit and token, troubleshooting, FAQ and removal. The configuration forms link to it.
+- Quality scale file (Silver level) and tests of the translations and of the brand files.
+
+#### Fixes
+
+- None
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- **Version 0.1.0** : première version complète de Veille GitHub. Elle suit la dernière version d'un dépôt, un ticket ou une pull request précis, et des mots-clés dans les notes de version, avec une consigne et une notification par veille.
+- Icône et logo originaux, affichés par Home Assistant et HACS (thèmes clair et sombre).
+- Documentation complète en anglais et en français : installation, configuration pas à pas, entités, notifications avec exemples, événements, actions, limite de GitHub et jeton, dépannage, FAQ et suppression. Les formulaires de configuration y renvoient.
+- Fichier d'échelle de qualité (niveau Silver) et tests des traductions et des fichiers d'image.
+
+#### Corrections
+
+- Aucune
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.0.3 (2026-12-14)
 
 ### English
