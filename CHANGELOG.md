@@ -7,6 +7,38 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.2.1 (2026-12-14)
+
+### English
+
+#### New
+
+- New action `github_watch.add_watch`: adds a watch (release, issue or pull request, keyword) from a script or an automation, with the same checks and errors as the form of the integration page. It returns the ID and the title of the watch.
+- New action `github_watch.get_release_notes`: returns the notes of the latest release, or of a tag, of a watch or of any repository (text, link, date), for example to summarise them.
+
+#### Fixes
+
+- None
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- Nouvelle action `github_watch.add_watch` : ajoute une veille (version, ticket ou pull request, mot-clé) depuis un script ou une automatisation, avec les mêmes vérifications et erreurs que le formulaire de la page de l'intégration. Elle renvoie l'ID et le titre de la veille.
+- Nouvelle action `github_watch.get_release_notes` : renvoie les notes de la dernière version, ou d'un tag, d'une veille ou de n'importe quel dépôt (texte, lien, date), par exemple pour les résumer.
+
+#### Corrections
+
+- Aucune
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.2.0 (2026-12-14)
 
 ### English
