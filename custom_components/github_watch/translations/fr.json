@@ -244,8 +244,12 @@
     }
   },
   "exceptions": {
-    "cannot_connect": "Impossible de joindre GitHub : {error}",
-    "invalid_auth": "GitHub a refusé le jeton."
+    "cannot_connect": {
+      "message": "Impossible de joindre GitHub : {error}"
+    },
+    "invalid_auth": {
+      "message": "GitHub a refusé le jeton."
+    }
   },
   "options": {
     "step": {

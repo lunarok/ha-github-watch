@@ -244,8 +244,12 @@
     }
   },
   "exceptions": {
-    "cannot_connect": "Cannot reach GitHub: {error}",
-    "invalid_auth": "GitHub refused the token."
+    "cannot_connect": {
+      "message": "Cannot reach GitHub: {error}"
+    },
+    "invalid_auth": {
+      "message": "GitHub refused the token."
+    }
   },
   "options": {
     "step": {
