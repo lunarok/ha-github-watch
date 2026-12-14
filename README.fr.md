@@ -50,9 +50,16 @@ Home Assistant, puis **Paramètres > Appareils et services > Ajouter une
 intégration > GitHub Watch**. La [documentation](docs/fr/README.md) détaille
 toutes les options, les entités, les événements et des exemples.
 
-## Feuille de route
+## Versions
 
-- Plus tard : discussions GitHub.
+Veille GitHub suit le [versionnage sémantique](https://semver.org/lang/fr/)
+depuis la 1.0.0 : les veilles, entités, événements, actions et options de
+carte que vous avez configurés continuent de fonctionner dans toutes les
+versions 1.x. Un changement cassant attend la 2.0 et figure sous
+« Changements cassants » dans le [journal des modifications](CHANGELOG.md).
+
+Idées pour plus tard : discussions GitHub. Les suggestions sont les
+bienvenues dans les [tickets](https://github.com/lunarok/ha-github-watch/issues).
 
 Veille GitHub n'est pas affiliée à GitHub. GitHub est une marque de GitHub, Inc.
 

@@ -47,9 +47,15 @@ Assistant, then **Settings > Devices & services > Add integration > GitHub
 Watch**. See the [documentation](docs/en/README.md) for every option, the
 entities, the events and examples.
 
-## Roadmap
+## Versions
 
-- Later: GitHub discussions.
+GitHub Watch follows [semantic versioning](https://semver.org/) since 1.0.0:
+the watches, entities, events, actions and card options you set up keep
+working across 1.x releases. A breaking change waits for 2.0 and is listed
+under "Breaking changes" in the [changelog](CHANGELOG.md).
+
+Ideas for later: GitHub discussions. Suggestions are welcome in the
+[issues](https://github.com/lunarok/ha-github-watch/issues).
 
 GitHub Watch is not affiliated with GitHub. GitHub is a trademark of GitHub, Inc.
 
