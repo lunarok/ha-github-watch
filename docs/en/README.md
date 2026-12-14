@@ -1,0 +1,240 @@
+# GitHub Watch: documentation
+
+[Français](../fr/README.md) · [Back to the README](../../README.md)
+
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Watches](#watches)
+- [Entities](#entities)
+- [Notifications](#notifications)
+- [Events](#events)
+- [Actions](#actions)
+- [Lovelace card](#lovelace-card)
+- [GitHub rate limit and token](#github-rate-limit-and-token)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+- [Removal](#removal)
+
+## Installation
+
+### With HACS (recommended)
+
+1. In HACS, open the menu ⋮ > **Custom repositories**.
+2. Add `https://github.com/lunarok/ha-github-watch` with the type **Integration**.
+3. Search for **GitHub Watch**, install it, and restart Home Assistant.
+
+### By hand
+
+1. Download `github_watch.zip` from the [latest release](https://github.com/lunarok/ha-github-watch/releases/latest).
+2. Unzip it into `config/custom_components/github_watch/`.
+3. Restart Home Assistant.
+
+Home Assistant 2026.10 or later is required.
+
+## Configuration
+
+**Settings > Devices & services > Add integration > GitHub Watch.**
+
+| Field | Description |
+|---|---|
+| Token | Optional. A fine-grained personal access token, read-only, public repositories only. Without it GitHub allows 60 requests per hour; with it, 5,000. See [GitHub rate limit and token](#github-rate-limit-and-token). |
+| Send notifications | Turns every notification on or off. Events are always fired. |
+| Notification action | Actions run for each notification, with the variables `title`, `message` and `url`. See [Notifications](#notifications). |
+| Notification entities | `notify` entities that receive the message. |
+
+The notification settings can be changed later with **Configure**; the token
+with **Reconfigure**. There is a single GitHub Watch entry: the watches are
+added to it.
+
+## Watches
+
+On the integration page, use **Watch a release**, **Watch an issue or a pull
+request** or **Search a keyword in release notes**. Each watch is a
+device, and can be changed later (⋮ > **Reconfigure**).
+
+Fields of every watch:
+
+| Field | Description |
+|---|---|
+| Name | Name of the watch and of its device. Empty: the repository or the issue. |
+| Instruction | What to do when the watch changes, for example *"Compare with the official model before switching"*. It is added to the notification and to the events. |
+| Notify | Send a notification for this watch. |
+| Check every | Hours between two checks (0.25 to 168). Defaults: 12 h for releases and keywords, 6 h for issues. |
+
+### Release of a repository
+
+| Field | Description |
+|---|---|
+| Repository | `owner/repository`, or the URL of the repository. |
+| Include pre-releases | Also follow pre-releases (beta, release candidates). |
+
+### Issue or pull request
+
+| Field | Description |
+|---|---|
+| Issue or pull request | `owner/repository#123`, or the URL of the issue or pull request. |
+
+### Keyword in release notes
+
+| Field | Description |
+|---|---|
+| Repository | `owner/repository`, or the URL of the repository. |
+| Keywords | Any of these words or phrases. |
+| Regular expression | Advanced: a Python regular expression. It replaces the keywords when given. |
+| Case sensitive | Make a difference between upper and lower case. |
+| Include pre-releases | Also search the notes of pre-releases. |
+| Test text | Paste a release note to test the keywords or the expression: the result is shown and nothing is saved. Empty it to save the watch. |
+
+Every release published since the last check is searched, not only the
+latest one. Example of an expression that finds two words on the same line,
+in either order:
+
+```text
+yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
+```
+
+## Entities
+
+| Watch | Entity | State | Attributes |
+|---|---|---|---|
+| Release | `sensor` Latest release | tag | release name, link, published at, pre-release, previous version, repository, instruction |
+| Issue / PR | `sensor` State | `open`, `closed_completed`, `closed_not_planned`, `merged` | title, link, reason, closed at, comments, labels, repository, number, instruction |
+| Issue / PR | `sensor` Comments | number of comments | |
+| Keyword | `binary_sensor` Keyword found | on when the keyword is in the releases of the last change | version, excerpt (200 characters), link, found in, latest release, keywords or expression, instruction |
+| Every watch | `sensor` Last check (diagnostic) | time | |
+| GitHub Watch | `sensor` GitHub requests left (diagnostic) | requests left | limit, reset, token, requests sent, not modified |
+
+## Notifications
+
+A notification is sent only on a real change: a new release, an issue closed
+or reopened, a keyword found in a new release. Nothing is sent at the first
+check of a watch, after a restart of Home Assistant or after a failed check:
+the last state seen is kept in the storage of Home Assistant.
+
+The texts follow the language of Home Assistant (English or French). When an
+issue is closed as completed (🎉) or a pull request is merged, the instruction
+of the watch is added; when it is closed as not planned (📌), the
+notification says to read the last comments.
+
+### With an action (script, Telegram, ...)
+
+The action receives the variables `title`, `message`, `url`, plus `watch`,
+`repository`, `instruction` and `event`:
+
+```yaml
+- action: telegram_bot.send_message
+  data:
+    title: "{{ title }}"
+    message: "{{ message }}\n{{ url }}"
+```
+
+or a script of yours:
+
+```yaml
+- action: script.send_notification
+  data:
+    title: "{{ title }}"
+    message: "{{ message }}"
+    url: "{{ url }}"
+```
+
+### With notify entities
+
+The title and the message are sent with `notify.send_message`, with the link
+at the end of the message.
+
+## Events
+
+| Event | When | Data |
+|---|---|---|
+| `github_watch_new_release` | new release(s) | `tag`, `name`, `url`, `published_at`, `prerelease`, `previous_tag`, `new_tags` |
+| `github_watch_issue_closed` | issue closed or PR merged | `state`, `previous_state`, `title`, `url`, `number`, `is_pull`, `state_reason`, `closed_at` |
+| `github_watch_issue_reopened` | issue reopened | same as above |
+| `github_watch_keyword_found` | keyword found in new release(s) | `tag`, `url`, `text`, `excerpt`, `matches` (tag, url, text, excerpt of each) |
+
+Every event also has `watch`, `watch_id`, `watch_type`, `repository` and
+`instruction`. Example of automation:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: github_watch_issue_closed
+    event_data:
+      state: closed_completed
+actions:
+  - action: persistent_notification.create
+    data:
+      title: "{{ trigger.event.data.watch }}"
+      message: "{{ trigger.event.data.instruction }}"
+```
+
+## Actions
+
+### `github_watch.refresh`
+
+Checks watches now. Without an entity, every watch is checked.
+
+```yaml
+action: github_watch.refresh
+data:
+  entity_id: sensor.octo_org_example_latest_release
+```
+
+## Lovelace card
+
+The GitHub Watch card (one line per watch, instruction, "Seen" button) comes
+with version 0.2. The state needed for it is already kept by the integration.
+
+## GitHub rate limit and token
+
+Without a token GitHub allows **60 requests per hour** for your IP address,
+for every watch together (and for anything else on your network that uses the
+GitHub API without a token). Each check of a watch is one request. GitHub
+Watch uses conditional requests (`ETag`): an unchanged answer (`304`) does
+not count. When only a few requests are left, the checks wait until the
+limit resets, and the last state is kept. A repair warns you when your
+watches plan more requests than GitHub allows without a token.
+
+To create a token: GitHub > **Settings > Developer settings > Personal access
+tokens > Fine-grained tokens > Generate new token**, with **Public
+repositories (read-only)** and no other permission. Paste it in the
+configuration (**Reconfigure** on the integration page).
+
+## Troubleshooting
+
+- **A watch is unavailable.** Look at the log of Home Assistant. A repair is
+  raised when the repository or the issue is not found anymore (deleted,
+  renamed or private).
+- **"GitHub refused the token".** The token expired or was revoked: Home
+  Assistant asks for a new one (or none).
+- **No notification.** Check that notifications are on (Configure), that the
+  watch has **Notify** on, and the diagnostics (⋮ > Download diagnostics):
+  `notifier.last_error` holds the last error of the action.
+- **Debug log:**
+
+  ```yaml
+  logger:
+    logs:
+      custom_components.github_watch: debug
+  ```
+
+## FAQ
+
+**What is the difference with the official GitHub integration?** The
+official integration follows whole repositories of your account (latest
+release, issues count, last commit). GitHub Watch follows one issue or pull
+request, searches keywords in release notes, and has an instruction and a
+notification per watch. Both can be used together.
+
+**Are private repositories supported?** Not yet: GitHub Watch is meant for
+public repositories.
+
+**Does the integration write anything on GitHub?** No, it only reads.
+
+## Removal
+
+1. **Settings > Devices & services > GitHub Watch > ⋮ > Delete.**
+2. Uninstall it in HACS (or delete `custom_components/github_watch`), then
+   restart Home Assistant.
+
+The stored state of the watches is deleted with the entry.

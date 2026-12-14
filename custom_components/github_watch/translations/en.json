@@ -16,7 +16,7 @@
           "token": "Token"
         },
         "data_description": {
-          "token": "Optional. A fine-grained personal access token with read-only access to public repositories raises the limit from 60 to 5,000 requests per hour. Leave empty to use GitHub without an account."
+          "token": "Optional. A fine-grained personal access token with read-only access to public repositories raises the limit from 60 to 5,000 requests per hour. Leave empty to use GitHub without an account. [How to create one](https://github.com/lunarok/ha-github-watch/blob/main/docs/en/README.md#github-rate-limit-and-token)"
         },
         "description": "Enter a new token, or leave empty to use GitHub without an account.",
         "title": "GitHub refused the token"
@@ -26,7 +26,7 @@
           "token": "Token"
         },
         "data_description": {
-          "token": "Optional. A fine-grained personal access token with read-only access to public repositories raises the limit from 60 to 5,000 requests per hour. Leave empty to use GitHub without an account."
+          "token": "Optional. A fine-grained personal access token with read-only access to public repositories raises the limit from 60 to 5,000 requests per hour. Leave empty to use GitHub without an account. [How to create one](https://github.com/lunarok/ha-github-watch/blob/main/docs/en/README.md#github-rate-limit-and-token)"
         },
         "description": "Enter a new token, or leave empty to use GitHub without an account.",
         "title": "Change the token"
@@ -42,9 +42,9 @@
           "notify_action": "Actions run for each notification, with the variables title, message and url (for example a script that sends a Telegram message).",
           "notify_enabled": "Turn all notifications on or off. Events are always fired.",
           "notify_entities": "notify entities that receive the message (notify.send_message).",
-          "token": "Optional. A fine-grained personal access token with read-only access to public repositories raises the limit from 60 to 5,000 requests per hour. Leave empty to use GitHub without an account."
+          "token": "Optional. A fine-grained personal access token with read-only access to public repositories raises the limit from 60 to 5,000 requests per hour. Leave empty to use GitHub without an account. [How to create one](https://github.com/lunarok/ha-github-watch/blob/main/docs/en/README.md#github-rate-limit-and-token)"
         },
-        "description": "Watch releases, issues, pull requests and keywords in release notes. Add the watches afterwards, from the integration page.",
+        "description": "Watch releases, issues, pull requests and keywords in release notes. Add the watches afterwards, from the integration page. [Documentation](https://github.com/lunarok/ha-github-watch/blob/main/docs/en/README.md)",
         "title": "GitHub Watch"
       }
     }
@@ -146,7 +146,7 @@
             "keywords": "Any of these words or phrases.",
             "name": "Name of the watch. Empty: the repository or the issue.",
             "notify": "Send a notification when this watch changes.",
-            "regex": "Python regular expression. It replaces the keywords when given.",
+            "regex": "Python regular expression. It replaces the keywords when given. [Example](https://github.com/lunarok/ha-github-watch/blob/main/docs/en/README.md#keyword-in-release-notes) [Example](https://github.com/lunarok/ha-github-watch/blob/main/docs/en/README.md#keyword-in-release-notes)",
             "repository": "owner/repository, or the URL of the repository.",
             "test_text": "Paste a text to test the keywords or the expression: the result is shown and nothing is saved."
           },
@@ -174,7 +174,7 @@
             "keywords": "Any of these words or phrases.",
             "name": "Name of the watch. Empty: the repository or the issue.",
             "notify": "Send a notification when this watch changes.",
-            "regex": "Python regular expression. It replaces the keywords when given.",
+            "regex": "Python regular expression. It replaces the keywords when given. [Example](https://github.com/lunarok/ha-github-watch/blob/main/docs/en/README.md#keyword-in-release-notes) [Example](https://github.com/lunarok/ha-github-watch/blob/main/docs/en/README.md#keyword-in-release-notes)",
             "repository": "owner/repository, or the URL of the repository.",
             "test_text": "Paste a text to test the keywords or the expression: the result is shown and nothing is saved."
           },

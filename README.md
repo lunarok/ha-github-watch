@@ -1,15 +1,51 @@
+<p align="center"><img src="custom_components/github_watch/brand/logo@2x.png" alt="GitHub Watch" width="480"></p>
+
 # GitHub Watch for Home Assistant
 
-[Français](README.fr.md)
+[Français](README.fr.md) · [Documentation](docs/en/README.md) · [Changelog](CHANGELOG.md)
 
-GitHub Watch is a custom Home Assistant integration that watches GitHub for you:
-the latest release of a repository, the state of one issue or pull request, and
-keywords in release notes. Each watch has its own instruction (a reminder of
-what to do) and sends a notification when something really changes.
+GitHub Watch is a custom Home Assistant integration that watches GitHub for you,
+and tells you what to do when something changes:
 
-> Work in progress: version 0.1 is under construction.
+- **the latest release of a repository** (with or without pre-releases);
+- **one issue or pull request**: open, closed as completed, closed as not
+  planned, merged;
+- **keywords or a regular expression in release notes**, searched in every
+  release published since the last check.
 
-GitHub Watch is not affiliated with GitHub.
+Each watch has its own **instruction** (for example *"switch the image back to
+latest after the update"*), added to the notification and to the events. A
+notification is sent only on a real change, never after a restart.
+
+It complements the official GitHub integration of Home Assistant, which follows
+whole repositories of your account.
+
+## Features
+
+- Set up in the user interface: one entry, then one watch per thing followed.
+- No account needed: works with the GitHub API without a token (60 requests
+  per hour), with conditional requests that do not count when nothing changed.
+  An optional read-only token raises the limit to 5,000.
+- Sensors, binary sensors and one device per watch; events for automations.
+- Notification through any action of yours (script, Telegram…) with the
+  variables `title`, `message` and `url`, or through `notify` entities.
+- English and French.
+
+## Installation
+
+With HACS: add `https://github.com/lunarok/ha-github-watch` as a custom
+repository of type **Integration**, install **GitHub Watch**, restart Home
+Assistant, then **Settings > Devices & services > Add integration > GitHub
+Watch**. See the [documentation](docs/en/README.md) for every option, the
+entities, the events and examples.
+
+## Roadmap
+
+- 0.2: Lovelace card with the instructions and a "Seen" button.
+- 0.3: `update` entity, `add_watch` and `get_release_notes` actions, first
+  release that contains the fix of an issue.
+
+GitHub Watch is not affiliated with GitHub. GitHub is a trademark of GitHub, Inc.
 
 ## License
 

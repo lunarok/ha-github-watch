@@ -1,0 +1,246 @@
+# Veille GitHub : documentation
+
+[English](../en/README.md) · [Retour au README](../../README.fr.md)
+
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Veilles](#veilles)
+- [Entités](#entités)
+- [Notifications](#notifications)
+- [Événements](#événements)
+- [Actions](#actions)
+- [Carte Lovelace](#carte-lovelace)
+- [Limite de GitHub et jeton](#limite-de-github-et-jeton)
+- [Dépannage](#dépannage)
+- [FAQ](#faq)
+- [Suppression](#suppression)
+
+## Installation
+
+### Avec HACS (recommandé)
+
+1. Dans HACS, ouvrez le menu ⋮ > **Dépôts personnalisés**.
+2. Ajoutez `https://github.com/lunarok/ha-github-watch` avec le type **Intégration**.
+3. Cherchez **GitHub Watch**, installez-la, puis redémarrez Home Assistant.
+
+### À la main
+
+1. Téléchargez `github_watch.zip` depuis la [dernière version](https://github.com/lunarok/ha-github-watch/releases/latest).
+2. Décompressez-le dans `config/custom_components/github_watch/`.
+3. Redémarrez Home Assistant.
+
+Home Assistant 2026.10 ou plus récent est nécessaire.
+
+## Configuration
+
+**Paramètres > Appareils et services > Ajouter une intégration > GitHub Watch.**
+
+| Champ | Description |
+|---|---|
+| Jeton | Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule, sur les dépôts publics seulement. Sans jeton, GitHub autorise 60 requêtes par heure ; avec, 5 000. Voir [Limite de GitHub et jeton](#limite-de-github-et-jeton). |
+| Envoyer des notifications | Active ou coupe toutes les notifications. Les événements sont toujours émis. |
+| Action de notification | Actions lancées à chaque notification, avec les variables `title`, `message` et `url`. Voir [Notifications](#notifications). |
+| Entités de notification | Entités `notify` qui reçoivent le message. |
+
+Les réglages de notification se changent ensuite avec **Configurer**, le jeton
+avec **Reconfigurer**. Il n'y a qu'une entrée Veille GitHub : les veilles y
+sont ajoutées.
+
+## Veilles
+
+Sur la page de l'intégration, utilisez **Suivre une version**, **Suivre un
+ticket ou une pull request** ou **Chercher un mot-clé dans les notes de
+version**. Chaque veille est un appareil, modifiable ensuite (⋮ >
+**Reconfigurer**).
+
+Champs de toutes les veilles :
+
+| Champ | Description |
+|---|---|
+| Nom | Nom de la veille et de son appareil. Vide : le dépôt ou le ticket. |
+| Consigne | Ce qu'il faudra faire quand la veille change, par exemple *« Comparer avec le modèle officiel avant de changer »*. Elle est ajoutée à la notification et aux événements. |
+| Notifier | Envoyer une notification pour cette veille. |
+| Vérifier toutes les | Heures entre deux vérifications (de 0,25 à 168). Par défaut : 12 h pour les versions et les mots-clés, 6 h pour les tickets. |
+
+### Version d'un dépôt
+
+| Champ | Description |
+|---|---|
+| Dépôt | `propriétaire/dépôt`, ou l'URL du dépôt. |
+| Inclure les préversions | Suivre aussi les préversions (bêta, release candidates). |
+
+### Ticket ou pull request
+
+| Champ | Description |
+|---|---|
+| Ticket ou pull request | `propriétaire/dépôt#123`, ou l'URL du ticket ou de la pull request. |
+
+### Mot-clé dans les notes de version
+
+| Champ | Description |
+|---|---|
+| Dépôt | `propriétaire/dépôt`, ou l'URL du dépôt. |
+| Mots-clés | N'importe lequel de ces mots ou expressions. |
+| Expression régulière | Avancé : une expression régulière Python. Elle remplace les mots-clés si elle est donnée. |
+| Sensible à la casse | Distinguer majuscules et minuscules. |
+| Inclure les préversions | Fouiller aussi les notes des préversions. |
+| Texte de test | Collez une note de version pour tester les mots-clés ou l'expression : le résultat s'affiche et rien n'est enregistré. Videz-le pour enregistrer la veille. |
+
+Toutes les versions publiées depuis la dernière vérification sont fouillées,
+pas seulement la dernière. Exemple d'expression qui trouve deux mots sur la
+même ligne, dans un ordre ou dans l'autre :
+
+```text
+yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
+```
+
+## Entités
+
+| Veille | Entité | État | Attributs |
+|---|---|---|---|
+| Version | `sensor` Dernière version | tag | nom de la version, lien, date de publication, préversion, version précédente, dépôt, consigne |
+| Ticket / PR | `sensor` État | `open`, `closed_completed`, `closed_not_planned`, `merged` (affichés traduits) | titre, lien, raison, date de fermeture, commentaires, étiquettes, dépôt, numéro, consigne |
+| Ticket / PR | `sensor` Commentaires | nombre de commentaires | |
+| Mot-clé | `binary_sensor` Mot-clé trouvé | activé quand le mot-clé est dans les versions du dernier changement | version, extrait (200 caractères), lien, trouvé dans, dernière version, mots-clés ou expression, consigne |
+| Toutes | `sensor` Dernière vérification (diagnostic) | date | |
+| Veille GitHub | `sensor` Requêtes GitHub restantes (diagnostic) | requêtes restantes | limite, remise à zéro, jeton, requêtes envoyées, non modifiées |
+
+## Notifications
+
+Une notification n'est envoyée que sur un vrai changement : nouvelle version,
+ticket fermé ou rouvert, mot-clé trouvé dans une nouvelle version. Rien n'est
+envoyé à la première vérification d'une veille, après un redémarrage de Home
+Assistant ou après une vérification en échec : le dernier état vu est gardé
+dans le stockage de Home Assistant.
+
+Les textes suivent la langue de Home Assistant (anglais ou français). Quand un
+ticket est fermé comme résolu (🎉) ou qu'une pull request est fusionnée, la
+consigne de la veille est ajoutée ; quand il est fermé comme non retenu (📌),
+la notification invite à lire les derniers commentaires.
+
+### Avec une action (script, Telegram…)
+
+L'action reçoit les variables `title`, `message`, `url`, ainsi que `watch`,
+`repository`, `instruction` et `event` :
+
+```yaml
+- action: telegram_bot.send_message
+  data:
+    title: "{{ title }}"
+    message: "{{ message }}\n{{ url }}"
+```
+
+ou l'un de vos scripts :
+
+```yaml
+- action: script.send_notification
+  data:
+    title: "{{ title }}"
+    message: "{{ message }}"
+    url: "{{ url }}"
+```
+
+### Avec des entités notify
+
+Le titre et le message sont envoyés avec `notify.send_message`, le lien à la
+fin du message.
+
+## Événements
+
+| Événement | Quand | Données |
+|---|---|---|
+| `github_watch_new_release` | nouvelle(s) version(s) | `tag`, `name`, `url`, `published_at`, `prerelease`, `previous_tag`, `new_tags` |
+| `github_watch_issue_closed` | ticket fermé ou PR fusionnée | `state`, `previous_state`, `title`, `url`, `number`, `is_pull`, `state_reason`, `closed_at` |
+| `github_watch_issue_reopened` | ticket rouvert | comme ci-dessus |
+| `github_watch_keyword_found` | mot-clé trouvé dans une ou plusieurs nouvelles versions | `tag`, `url`, `text`, `excerpt`, `matches` (tag, url, text, excerpt de chacune) |
+
+Chaque événement a aussi `watch`, `watch_id`, `watch_type`, `repository` et
+`instruction`. Exemple d'automatisation :
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: github_watch_issue_closed
+    event_data:
+      state: closed_completed
+actions:
+  - action: persistent_notification.create
+    data:
+      title: "{{ trigger.event.data.watch }}"
+      message: "{{ trigger.event.data.instruction }}"
+```
+
+## Actions
+
+### `github_watch.refresh`
+
+Vérifie des veilles tout de suite. Sans entité, toutes les veilles sont
+vérifiées.
+
+```yaml
+action: github_watch.refresh
+data:
+  entity_id: sensor.octo_org_example_derniere_version
+```
+
+## Carte Lovelace
+
+La carte Veille GitHub (une ligne par veille, consigne, bouton « Vu ») arrive
+avec la version 0.2. L'état dont elle aura besoin est déjà gardé par
+l'intégration.
+
+## Limite de GitHub et jeton
+
+Sans jeton, GitHub autorise **60 requêtes par heure** pour votre adresse IP,
+pour toutes les veilles ensemble (et pour tout ce qui, sur votre réseau,
+utilise l'API GitHub sans jeton). Chaque vérification d'une veille coûte une
+requête. Veille GitHub utilise les requêtes conditionnelles (`ETag`) : une
+réponse inchangée (`304`) ne compte pas. Quand il ne reste que quelques
+requêtes, les vérifications attendent la remise à zéro et le dernier état est
+gardé. Une réparation vous prévient quand vos veilles prévoient plus de
+requêtes que GitHub n'en autorise sans jeton.
+
+Pour créer un jeton : GitHub > **Settings > Developer settings > Personal
+access tokens > Fine-grained tokens > Generate new token**, avec **Public
+repositories (read-only)** et aucune autre permission. Collez-le dans la
+configuration (**Reconfigurer** sur la page de l'intégration).
+
+## Dépannage
+
+- **Une veille est indisponible.** Consultez le journal de Home Assistant. Une
+  réparation apparaît quand le dépôt ou le ticket est introuvable (supprimé,
+  renommé ou devenu privé).
+- **« GitHub a refusé le jeton ».** Le jeton a expiré ou a été révoqué : Home
+  Assistant en demande un nouveau (ou aucun).
+- **Pas de notification.** Vérifiez que les notifications sont actives
+  (Configurer), que la veille a **Notifier** activé, et les diagnostics (⋮ >
+  Télécharger les diagnostics) : `notifier.last_error` contient la dernière
+  erreur de l'action.
+- **Journal de débogage :**
+
+  ```yaml
+  logger:
+    logs:
+      custom_components.github_watch: debug
+  ```
+
+## FAQ
+
+**Quelle différence avec l'intégration GitHub officielle ?** L'intégration
+officielle suit des dépôts entiers de votre compte (dernière version, nombre
+de tickets, dernier commit). Veille GitHub suit un ticket ou une pull request
+précis, cherche des mots-clés dans les notes de version, et a une consigne et
+une notification par veille. Les deux s'utilisent ensemble.
+
+**Les dépôts privés sont-ils pris en charge ?** Pas encore : Veille GitHub est
+faite pour les dépôts publics.
+
+**L'intégration écrit-elle sur GitHub ?** Non, elle ne fait que lire.
+
+## Suppression
+
+1. **Paramètres > Appareils et services > GitHub Watch > ⋮ > Supprimer.**
+2. Désinstallez-la dans HACS (ou supprimez `custom_components/github_watch`),
+   puis redémarrez Home Assistant.
+
+L'état gardé des veilles est supprimé avec l'entrée.

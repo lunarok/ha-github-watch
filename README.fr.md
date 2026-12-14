@@ -1,16 +1,53 @@
+<p align="center"><img src="custom_components/github_watch/brand/logo@2x.png" alt="GitHub Watch" width="480"></p>
+
 # Veille GitHub pour Home Assistant
 
-[English](README.md)
+[English](README.md) · [Documentation](docs/fr/README.md) · [Journal des versions](CHANGELOG.md)
 
 Veille GitHub (GitHub Watch) est une intégration personnalisée de Home Assistant
-qui surveille GitHub pour vous : la dernière version d'un dépôt, l'état d'un
-ticket ou d'une pull request, et des mots-clés dans les notes de version. Chaque
-veille a sa propre consigne (ce qu'il faudra faire) et envoie une notification
-quand quelque chose change vraiment.
+qui surveille GitHub pour vous et vous dit quoi faire quand quelque chose change :
 
-> En cours de construction : la version 0.1 arrive.
+- **la dernière version d'un dépôt** (avec ou sans préversions) ;
+- **un ticket ou une pull request précis** : ouvert, fermé comme résolu, fermé
+  comme non retenu, fusionnée ;
+- **des mots-clés ou une expression régulière dans les notes de version**,
+  cherchés dans toutes les versions publiées depuis la dernière vérification.
 
-Veille GitHub n'est pas affiliée à GitHub.
+Chaque veille a sa propre **consigne** (par exemple *« repasser l'image en
+latest après la mise à jour »*), ajoutée à la notification et aux événements.
+Une notification n'est envoyée que sur un vrai changement, jamais après un
+redémarrage.
+
+Elle complète l'intégration GitHub officielle de Home Assistant, qui suit des
+dépôts entiers de votre compte.
+
+## Fonctions
+
+- Configuration dans l'interface : une entrée, puis une veille par chose suivie.
+- Sans compte : fonctionne avec l'API GitHub sans jeton (60 requêtes par heure),
+  avec des requêtes conditionnelles qui ne comptent pas quand rien n'a changé.
+  Un jeton facultatif en lecture seule porte la limite à 5 000.
+- Capteurs, capteurs binaires et un appareil par veille ; événements pour les
+  automatisations.
+- Notification par l'action de votre choix (script, Telegram…) avec les
+  variables `title`, `message` et `url`, ou par des entités `notify`.
+- Anglais et français.
+
+## Installation
+
+Avec HACS : ajoutez `https://github.com/lunarok/ha-github-watch` comme dépôt
+personnalisé de type **Intégration**, installez **GitHub Watch**, redémarrez
+Home Assistant, puis **Paramètres > Appareils et services > Ajouter une
+intégration > GitHub Watch**. La [documentation](docs/fr/README.md) détaille
+toutes les options, les entités, les événements et des exemples.
+
+## Feuille de route
+
+- 0.2 : carte Lovelace avec les consignes et un bouton « Vu ».
+- 0.3 : entité `update`, actions `add_watch` et `get_release_notes`, première
+  version qui contient la correction d'un ticket.
+
+Veille GitHub n'est pas affiliée à GitHub. GitHub est une marque de GitHub, Inc.
 
 ## Licence
 
