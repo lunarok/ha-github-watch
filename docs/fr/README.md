@@ -79,6 +79,18 @@ Un `v` initial est ignoré pour comparer les versions (`v1.2` vaut `1.2`).
 |---|---|
 | Ticket ou pull request | `propriétaire/dépôt#123`, ou l'URL du ticket ou de la pull request. |
 
+**Première version avec la correction.** Quand un ticket est résolu, Veille
+GitHub cherche la pull request qui l'a corrigé (la pull request fusionnée du
+même dépôt qui mentionne le ticket, fusionnée au plus près de la fermeture).
+Une pull request fusionnée est sa propre correction. Ensuite, à chaque
+vérification, elle cherche la première version (hors préversion) qui la
+contient : ses notes citent la pull request (`#123` ou son URL), ou son tag
+contient le commit de fusion. Quand elle est trouvée, la veille redevient « à
+faire », l'événement `github_watch_fix_released` est envoyé et vous êtes
+notifié avec la consigne, par exemple *« la correction de
+home-assistant/core#123 est dans 2027.1.0 »*. Le capteur État l'affiche dans
+les attributs **Corrigé par** et **Corrigé dans**, et la carte sous la veille.
+
 ### Mot-clé dans les notes de version
 
 | Champ | Description |
@@ -103,7 +115,7 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 | Veille | Entité | État | Attributs |
 |---|---|---|---|
 | Version | `sensor` Dernière version | tag | nom de la version, lien, date de publication, préversion, version précédente, dépôt, consigne, à faire, changé le |
-| Ticket / PR | `sensor` État | `open`, `closed_completed`, `closed_not_planned`, `merged` (affichés traduits) | titre, lien, raison, date de fermeture, commentaires, étiquettes, dépôt, numéro, consigne, à faire, changé le |
+| Ticket / PR | `sensor` État | `open`, `closed_completed`, `closed_not_planned`, `merged` (affichés traduits) | titre, lien, raison, date de fermeture, commentaires, étiquettes, dépôt, numéro, consigne, corrigé par, corrigé dans, à faire, changé le |
 | Version, avec une version installée | `update` Mise à jour | activée quand la dernière version est plus récente que la version installée | version installée et dernière version, lien de la version, dépôt |
 | Ticket / PR | `sensor` Commentaires | nombre de commentaires | |
 | Mot-clé | `binary_sensor` Mot-clé trouvé | activé quand le mot-clé est dans les versions du dernier changement | version, extrait (200 caractères), lien, trouvé dans, dernière version, mots-clés ou expression, consigne, à faire, changé le |
@@ -164,6 +176,7 @@ fin du message.
 | `github_watch_new_release` | nouvelle(s) version(s) | `tag`, `name`, `url`, `published_at`, `prerelease`, `previous_tag`, `new_tags` |
 | `github_watch_issue_closed` | ticket fermé ou PR fusionnée | `state`, `previous_state`, `title`, `url`, `number`, `is_pull`, `state_reason`, `closed_at` |
 | `github_watch_issue_reopened` | ticket rouvert | comme ci-dessus |
+| `github_watch_fix_released` | première version avec la correction d'un ticket résolu | `number`, `title`, `url`, `pull`, `pull_url`, `tag`, `release_url` |
 | `github_watch_keyword_found` | mot-clé trouvé dans une ou plusieurs nouvelles versions | `tag`, `url`, `text`, `excerpt`, `matches` (tag, url, text, excerpt de chacune) |
 
 Chaque événement a aussi `watch`, `watch_id`, `watch_type`, `repository` et

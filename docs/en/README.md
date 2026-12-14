@@ -78,6 +78,17 @@ A leading `v` is ignored when versions are compared (`v1.2` is `1.2`).
 |---|---|
 | Issue or pull request | `owner/repository#123`, or the URL of the issue or pull request. |
 
+**First release with the fix.** When an issue is resolved, GitHub Watch looks
+for the pull request that fixed it (the merged pull request of the same
+repository that refers to the issue, merged closest to the closing). A merged
+pull request is its own fix. Then, at each check, it looks for the first
+release (not a pre-release) that contains it: its notes name the pull request
+(`#123` or its URL), or its tag contains the merge commit. When it is found,
+the watch is "to do" again, the event `github_watch_fix_released` is fired
+and you are notified with the instruction, for example *"the fix of
+home-assistant/core#123 is in 2027.1.0"*. The State sensor shows it in the
+attributes **Fixed by** and **Fixed in**, and the card under the watch.
+
 ### Keyword in release notes
 
 | Field | Description |
@@ -102,7 +113,7 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 | Watch | Entity | State | Attributes |
 |---|---|---|---|
 | Release | `sensor` Latest release | tag | release name, link, published at, pre-release, previous version, repository, instruction, to do, changed at |
-| Issue / PR | `sensor` State | `open`, `closed_completed`, `closed_not_planned`, `merged` | title, link, reason, closed at, comments, labels, repository, number, instruction, to do, changed at |
+| Issue / PR | `sensor` State | `open`, `closed_completed`, `closed_not_planned`, `merged` | title, link, reason, closed at, comments, labels, repository, number, instruction, fixed by, fixed in, to do, changed at |
 | Release, with an installed version | `update` Update | on when the latest release is newer than the installed version | installed and latest version, release link, repository |
 | Issue / PR | `sensor` Comments | number of comments | |
 | Keyword | `binary_sensor` Keyword found | on when the keyword is in the releases of the last change | version, excerpt (200 characters), link, found in, latest release, keywords or expression, instruction, to do, changed at |
@@ -161,6 +172,7 @@ at the end of the message.
 | `github_watch_new_release` | new release(s) | `tag`, `name`, `url`, `published_at`, `prerelease`, `previous_tag`, `new_tags` |
 | `github_watch_issue_closed` | issue closed or PR merged | `state`, `previous_state`, `title`, `url`, `number`, `is_pull`, `state_reason`, `closed_at` |
 | `github_watch_issue_reopened` | issue reopened | same as above |
+| `github_watch_fix_released` | first release with the fix of a resolved issue | `number`, `title`, `url`, `pull`, `pull_url`, `tag`, `release_url` |
 | `github_watch_keyword_found` | keyword found in new release(s) | `tag`, `url`, `text`, `excerpt`, `matches` (tag, url, text, excerpt of each) |
 
 Every event also has `watch`, `watch_id`, `watch_type`, `repository` and

@@ -29,6 +29,9 @@ whole repositories of your account.
 - Sensors, binary sensors and one device per watch; events for automations.
 - A Lovelace card, loaded by the integration: one line per watch, a coloured
   state, the instruction while a change is to do, and a **Seen** button.
+- For a resolved issue, the first release that contains its fix.
+- An `update` entity for the releases of what you run, and actions to add a
+  watch or read release notes from a script.
 - Notification through any action of yours (script, Telegram…) with the
   variables `title`, `message` and `url`, or through `notify` entities.
 - English and French.
@@ -43,8 +46,7 @@ entities, the events and examples.
 
 ## Roadmap
 
-- 0.3: `update` entity, `add_watch` and `get_release_notes` actions, first
-  release that contains the fix of an issue.
+- Later: container images (Docker Hub, GHCR) by tag, GitHub discussions.
 
 GitHub Watch is not affiliated with GitHub. GitHub is a trademark of GitHub, Inc.
 

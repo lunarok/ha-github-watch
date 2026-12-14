@@ -29,6 +29,7 @@ def _set(aioclient_mock: AiohttpClientMocker, releases: list, issue_data: dict) 
     aioclient_mock.clear_requests()
     aioclient_mock.get(RELEASES_URL, json=releases)
     aioclient_mock.get(ISSUE_URL, json=issue_data)
+    aioclient_mock.get(f"{ISSUE_URL}/timeline?per_page=100&page=1", json=[])
     aioclient_mock.get(RATE_LIMIT_URL, json=ANONYMOUS_RATE_LIMIT)
 
 

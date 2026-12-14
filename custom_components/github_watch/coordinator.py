@@ -29,6 +29,7 @@ from .api import (
     GitHubAuthError,
     GitHubClient,
     GitHubConnectionError,
+    GitHubError,
     GitHubNotFoundError,
     GitHubRateLimitError,
 )
@@ -45,6 +46,7 @@ from .const import (
     CONF_REPOSITORY,
     DEFAULT_INTERVAL,
     DOMAIN,
+    EVENT_FIX_RELEASED,
     EVENT_ISSUE_CLOSED,
     EVENT_ISSUE_REOPENED,
     EVENT_KEYWORD_FOUND,
@@ -58,6 +60,7 @@ from .const import (
     SUBENTRY_ISSUE,
     SUBENTRY_KEYWORD,
 )
+from .fix import async_contains, async_timeline, find_fixing_pull, notes_name_pull
 from .matcher import InvalidPatternError, build_pattern, search
 from .notifier import Notification, Notifier
 from .store import WatchStore
@@ -412,6 +415,103 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # ------------------------------------------------------------------
 
     async def _async_check_issue(self, previous: dict[str, Any] | None) -> dict[str, Any]:
+        state = await self._async_check_issue_state(previous)
+        if state.get("state") in (ISSUE_CLOSED_COMPLETED, ISSUE_MERGED):
+            await self._async_update_fix(state, previous)
+        else:
+            state.pop("fix", None)
+        return state
+
+    async def _async_update_fix(
+        self, state: dict[str, Any], previous: dict[str, Any] | None
+    ) -> None:
+        """Find the first release that contains the fix (see ``fix.py``)."""
+        known = (previous or {}).get("fix")
+        fix: dict[str, Any] = dict(state.get("fix") or {})
+        if fix.get("release"):
+            return
+        number = int(self.config[CONF_NUMBER])
+        try:
+            if not fix.get("number"):
+                if state.get("is_pull"):
+                    fix = {
+                        "number": number,
+                        "url": state.get("url"),
+                        "title": state.get("title"),
+                        "merged_at": state.get("merged_at"),
+                    }
+                else:
+                    events = await async_timeline(self.client, self.repository, number)
+                    pull = find_fixing_pull(events, self.repository, state.get("closed_at"))
+                    if pull is None:
+                        state["fix"] = {}
+                        return
+                    fix = pull
+            if not fix.get("sha"):
+                pull_data = await self.client.get_pull(self.repository, int(fix["number"]))
+                fix["sha"] = pull_data.get("merge_commit_sha")
+                fix["merged_at"] = fix.get("merged_at") or pull_data.get("merged_at")
+            merged = dt_util.parse_datetime(fix.get("merged_at") or "")
+            releases = [
+                release
+                for release in reversed(await self.client.get_releases(self.repository, 20))
+                if not release.get("prerelease")
+                and (
+                    merged is None
+                    or (published := dt_util.parse_datetime(release.get("published_at") or ""))
+                    is None
+                    or published >= merged
+                )
+            ]
+            checked: list[str] = list(fix.get("checked") or [])
+            for release in releases:
+                tag = release.get("tag_name")
+                if not tag:
+                    continue
+                found = notes_name_pull(release.get("body"), self.repository, int(fix["number"]))
+                if not found and fix.get("sha") and tag not in checked:
+                    found = await async_contains(self.client, self.repository, tag, fix["sha"])
+                    checked.append(tag)
+                if found:
+                    fix.update(release=tag, release_url=release.get("html_url"))
+                    break
+            fix["checked"] = checked[-50:]
+        except GitHubError as err:
+            _LOGGER.debug("%s: fix not looked up: %s", self.name, err)
+        state["fix"] = fix
+        if fix.get("release") and isinstance(known, dict) and known.get("number") is not None:
+            self._fix_released(state, fix)
+
+    def _fix_released(self, state: dict[str, Any], fix: dict[str, Any]) -> None:
+        state["pending"] = True
+        state["changed_at"] = dt_util.utcnow().isoformat()
+        number = int(self.config[CONF_NUMBER])
+        data = {
+            "number": number,
+            "title": state.get("title"),
+            "url": state.get("url"),
+            "pull": fix.get("number"),
+            "pull_url": fix.get("url"),
+            "tag": fix.get("release"),
+            "release_url": fix.get("release_url"),
+        }
+        self._fire(EVENT_FIX_RELEASED, data)
+        lang = messages.language(self.hass)
+        self._notify(
+            EVENT_FIX_RELEASED,
+            messages.text(lang, "fix_title", watch=self.watch_name, tag=data["tag"]),
+            messages.text(
+                lang,
+                "fix",
+                ref=f"{self.repository}#{number}",
+                pull=f"#{data['pull']}",
+                tag=data["tag"],
+                repository=self.repository,
+            ),
+            data["release_url"],
+        )
+
+    async def _async_check_issue_state(self, previous: dict[str, Any] | None) -> dict[str, Any]:
         number = int(self.config[CONF_NUMBER])
         issue = await self.client.get_issue(self.repository, number)
         is_pull = "pull_request" in issue
@@ -432,6 +532,7 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             state_reason=issue.get("state_reason"),
             closed_at=issue.get("closed_at"),
             comments=issue.get("comments"),
+            merged_at=(issue.get("pull_request") or {}).get("merged_at"),
             labels=[label.get("name") for label in issue.get("labels") or []],
         )
         old_state = (previous or {}).get("state")

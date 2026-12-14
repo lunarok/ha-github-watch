@@ -65,6 +65,8 @@ test("English rendering: badges, instruction, Seen button, excerpt", () => {
   assert.match(html, /octo-org\/example#7 · Detector crashes at startup/);
   assert.match(html, /v1\.1 · previous: v1\.0/);
   assert.match(html, /data-entity="sensor\.model_latest_release"/);
+  assert.match(html, /releases\/tag\/v1\.2" target="_blank" rel="noreferrer noopener">Fixed in v1\.2<\/a>/);
+  assert.match(html, /<div class="fix">Fixed by #9, not released yet<\/div>/);
 });
 
 test("French rendering and custom title", () => {
@@ -74,6 +76,7 @@ test("French rendering and custom title", () => {
   assert.match(html, />Non retenu</);
   assert.match(html, />Vu<\/button>/);
   assert.match(html, /précédente : v1\.0/);
+  assert.match(html, /Corrigé dans v1\.2/);
   assert.doesNotMatch(renderContent(WATCHES, { title: "" }, "fr"), /card-header/);
 });
 

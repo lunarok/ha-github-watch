@@ -352,6 +352,7 @@ async def test_issue_closed(
     assert hass.states.get(_entity_id(hass, entry, "comments")).state == "3"
 
     _set(aioclient_mock, ISSUE_URL, json=closed)
+    aioclient_mock.get(f"{ISSUE_URL}/timeline?per_page=100&page=1", json=[])
     await _refresh(hass, entry)
     current = hass.states.get(entity_id)
     assert current.state == state
@@ -378,6 +379,8 @@ async def test_pull_request_merged(
     aioclient_mock.get(ISSUE_URL, json=issue(pull=False))
     entry = await make_entry(watch("issue", is_pull=True))
     _set(aioclient_mock, ISSUE_URL, json=issue("closed", pull=True))
+    aioclient_mock.get(f"{REPO_URL}/pulls/7", json={"merge_commit_sha": "abc"})
+    aioclient_mock.get(RELEASES_URL, json=[])
     await _refresh(hass, entry)
     assert hass.states.get(_entity_id(hass, entry, "issue_state")).state == "merged"
     assert notify_calls[0]["message"].startswith("Pull request octo-org/example#7 was merged")

@@ -318,6 +318,12 @@
           "comments": {
             "name": "Commentaires"
           },
+          "fixed_by": {
+            "name": "Corrigé par"
+          },
+          "fixed_in": {
+            "name": "Corrigé dans"
+          },
           "instruction": {
             "name": "Consigne"
           },

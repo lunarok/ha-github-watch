@@ -107,6 +107,19 @@ def watch_summary(hass: HomeAssistant, coordinator: WatchCoordinator) -> dict[st
         "closed_at": data.get("closed_at"),
         "comments": data.get("comments"),
         "match": dict(match) if match else None,
+        "fix": _fix(data.get("fix")),
+    }
+
+
+def _fix(fix: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Pull request that fixed the issue, and the first release that has it."""
+    if not fix or not fix.get("number"):
+        return None
+    return {
+        "pull": fix.get("number"),
+        "pull_url": fix.get("url"),
+        "release": fix.get("release"),
+        "release_url": fix.get("release_url"),
     }
 
 
