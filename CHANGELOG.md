@@ -7,6 +7,40 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.1.2 (2026-12-14)
+
+### English
+
+#### New
+
+- New action `github_watch.acknowledge`: marks the last change of watches as seen (the future "Seen" button of the card). Without an entity, every watch is acknowledged. The next check is not moved, and the acknowledgement is kept across restarts.
+- The main entity of each watch (Latest release, State, Keyword found) has two new attributes: `pending` (a change is still to do) and `changed_at`.
+- Websocket commands `github_watch/watches`, `github_watch/subscribe` and `github_watch/acknowledge`, used by the Lovelace card of 0.2.
+
+#### Fixes
+
+- None
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- Nouvelle action `github_watch.acknowledge` : marque le dernier changement des veilles comme vu (le futur bouton « Vu » de la carte). Sans entité, toutes les veilles sont marquées. La prochaine vérification n'est pas déplacée, et l'accusé est gardé après un redémarrage.
+- L'entité principale de chaque veille (Dernière version, État, Mot-clé trouvé) a deux nouveaux attributs : `pending` (un changement reste à faire) et `changed_at`.
+- Commandes websocket `github_watch/watches`, `github_watch/subscribe` et `github_watch/acknowledge`, utilisées par la carte Lovelace de la 0.2.
+
+#### Corrections
+
+- Aucune
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.1.1 (2026-12-14)
 
 ### English
