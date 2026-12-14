@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 from typing import Any
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
@@ -139,6 +141,31 @@ async def test_release_no_renotify_after_restart(
     aioclient_mock.get(RELEASES_URL, json=[release("v1.1"), release("v1.0")])
     await _refresh(hass, entry)
     assert len(notify_calls) == 1
+
+
+async def test_next_check_keeps_its_rhythm_after_restart(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    make_entry: MakeEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    aioclient_mock.get(RELEASES_URL, json=[release("v1.0")])
+    entry = await make_entry(watch("release"))
+
+    # Restart 11 hours after the check: the stored state is used...
+    freezer.tick(timedelta(hours=11))
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(RELEASES_URL, json=[release("v1.1"), release("v1.0")])
+
+    # ...and the next check is still due 12 hours after the last one, not 12
+    # hours after the restart.
+    freezer.tick(timedelta(minutes=61))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert aioclient_mock.call_count == 1
+    assert hass.states.get(_entity_id(hass, entry, "latest_release")).state == "v1.1"
 
 
 async def test_release_unknown_last_tag(
