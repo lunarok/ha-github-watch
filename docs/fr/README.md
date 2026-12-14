@@ -116,6 +116,7 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 |---|---|
 | Image | Image et étiquette, comme `docker pull` les prend : `nginx`, `octo-org/example:lts`, `ghcr.io/octo-org/example:stable`. Sans étiquette : `latest`. Un digest (`@sha256:...`) est refusé : il ne change jamais. |
 | Dépôt source | Facultatif. Le dépôt GitHub dont les versions correspondent à l'image. Vide : celui que l'image déclare, s'il existe. |
+| Entité de l'image installée | Facultatif. Une entité qui dit quelle image tourne : l'entité de mise à jour de l'intégration Portainer (sa version installée est un digest court), ou un capteur dont l'état est la version. La veille a alors une entité **Mise à jour**. |
 
 La veille suit l'image publiée sous l'étiquette sur Docker Hub, GitHub
 (`ghcr.io`) ou tout autre registre public (API OCI Distribution, jeton
@@ -140,9 +141,24 @@ Bon à savoir : la source déclarée par certaines images est le dépôt qui les
 *empaquette* (par exemple les images officielles de Docker Hub), pas celui de
 l'application. Indiquez alors le **Dépôt source**, pour que le lien et
 `github_watch.get_release_notes` pointent vers les bonnes versions. Les images
-privées ne sont pas prises en charge. Veille GitHub ne lit que les registres :
-elle ne sait pas quelle image tourne sur votre hôte et ne met pas à jour les
-conteneurs.
+privées ne sont pas prises en charge.
+
+**Image installée.** Veille GitHub ne lit que les registres : elle ne voit pas
+votre hôte. Avec une **Entité de l'image installée**, la veille a une entité
+**Mise à jour de l'image**, listée par la carte « Mises à jour » de Home
+Assistant :
+
+- L'entité de mise à jour de l'[intégration Portainer](https://www.home-assistant.io/integrations/portainer/)
+  donne le digest de l'image qui tourne (`sha256:0123456789ab`). C'est le
+  digest que le registre publie pour l'étiquette : la veille l'affiche donc
+  comme la version sous laquelle il a été publié (elle garde les versions des
+  20 derniers digests vus). Un digest jamais vu reste un digest.
+- Un digest différent de celui publié est une mise à jour ; les versions sont
+  comparées comme pour une veille de version.
+- **Notes de version** ouvre les notes de la version GitHub correspondante
+  (étiquette `1.2.0` ou `v1.2.0`), quand le dépôt est connu.
+- L'entité n'installe rien : mettez à jour le conteneur avec Portainer ou
+  votre outil habituel.
 
 ## Entités
 
@@ -150,6 +166,7 @@ conteneurs.
 |---|---|---|---|
 | Version | `sensor` Dernière version | tag | nom de la version, lien, date de publication, préversion, version précédente, dépôt, consigne, à faire, changé le |
 | Ticket / PR | `sensor` État | `open`, `closed_completed`, `closed_not_planned`, `merged` (affichés traduits) | titre, lien, raison, date de fermeture, commentaires, étiquettes, dépôt, numéro, consigne, corrigé par, corrigé dans, à faire, changé le |
+| Image, avec l'entité de l'image installée | `update` Mise à jour de l'image | activée quand l'image installée n'est pas celle publiée | version installée et publiée, lien, image, dépôt ; notes de version |
 | Version, avec une version installée | `update` Mise à jour | activée quand la dernière version est plus récente que la version installée | version installée et dernière version, lien de la version, dépôt |
 | Ticket / PR | `sensor` Commentaires | nombre de commentaires | |
 | Mot-clé | `binary_sensor` Mot-clé trouvé | activé quand le mot-clé est dans les versions du dernier changement | version, extrait (200 caractères), lien, trouvé dans, dernière version, mots-clés ou expression, consigne, à faire, changé le |
@@ -272,6 +289,7 @@ ticket doit exister). Elle renvoie `watch_id` et `title`.
 | `case_sensitive` | mot-clé | Par défaut `false`. |
 | `include_prereleases` | version, mot-clé | Par défaut `false`. |
 | `installed_version` / `installed_entity` | version | Version installée, ou son entité (voir plus haut). |
+| `installed_entity` | image | Entité de l'image installée (voir plus haut). |
 | `name`, `instruction`, `notify`, `interval` | tous | Comme dans le formulaire. |
 
 ```yaml
@@ -396,9 +414,10 @@ une notification par veille. Les deux s'utilisent ensemble.
 faite pour les dépôts publics et les images publiques.
 
 **Met-elle à jour mes conteneurs ?** Non. Une veille d'image vous dit qu'une
-nouvelle image est publiée, et sa version. Pour savoir quelle image tourne et
-la mettre à jour, utilisez un outil qui voit votre hôte, comme l'intégration
-Portainer de Home Assistant.
+nouvelle image est publiée, et sa version. Pour mettre à jour un conteneur,
+utilisez un outil qui voit votre hôte, comme Portainer ; donnez son entité de
+mise à jour à la veille pour voir la version installée (voir « Image
+installée »).
 
 **L'intégration écrit-elle sur GitHub ?** Non, elle ne fait que lire.
 

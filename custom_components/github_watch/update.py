@@ -1,25 +1,41 @@
-"""Update entity of a release watch: the version you run against the latest release.
+"""Update entities: the version you run against the latest release or image.
 
-It exists when the watch knows the installed version: typed in the watch, or
-read from an entity (its state, or the ``installed_version`` of an update
-entity). The "Updates" card of Home Assistant then lists the new releases.
+- Release watch: when the watch knows the installed version, typed in the
+  watch or read from an entity (its state, or the ``installed_version`` of an
+  update entity).
+- Image watch: when the watch names the entity of the installed image, for
+  example the update entity of the Portainer integration, whose versions are
+  short digests (``sha256:0123456789ab``). A digest the watch has seen is
+  shown as its version, and the notes of the matching GitHub release are
+  offered.
+
+The "Updates" card of Home Assistant then lists them.
 """
 
 from __future__ import annotations
 
+import re
 from typing import Any
+from urllib.parse import quote
 
 from awesomeversion import AwesomeVersion, AwesomeVersionException
-from homeassistant.components.update import UpdateEntity
+from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 
 from . import GitHubWatchConfigEntry
-from .const import CONF_INSTALLED_ENTITY, CONF_INSTALLED_VERSION, SUBENTRY_RELEASE
+from .api import GitHubError
+from .const import (
+    CONF_INSTALLED_ENTITY,
+    CONF_INSTALLED_VERSION,
+    SUBENTRY_IMAGE,
+    SUBENTRY_RELEASE,
+)
 from .coordinator import WatchCoordinator
 from .entity import WatchEntity
+from .registry import short_digest
 
 PARALLEL_UPDATES = 0
 
@@ -36,12 +52,23 @@ async def async_setup_entry(
             config.get(CONF_INSTALLED_VERSION) or config.get(CONF_INSTALLED_ENTITY)
         ):
             async_add_entities([ReleaseUpdate(coordinator)], config_subentry_id=subentry_id)
+        elif coordinator.kind == SUBENTRY_IMAGE and config.get(CONF_INSTALLED_ENTITY):
+            async_add_entities([ImageUpdate(coordinator)], config_subentry_id=subentry_id)
 
 
 def _clean(version: str) -> str:
     """Version without a leading ``v`` (``v1.2`` and ``1.2`` are the same)."""
     version = version.strip()
     return version[1:] if version[:1] in ("v", "V") and version[1:2].isdigit() else version
+
+
+_DIGEST = re.compile(r"^(sha256:)?(?P<hex>[0-9a-f]{12,64})$")
+
+
+def digest_hex(value: str) -> str | None:
+    """Hexadecimal part of a digest, full or short (``sha256:0123456789ab``)."""
+    match = _DIGEST.match(value.strip().lower())
+    return match["hex"] if match else None
 
 
 def is_newer(latest: str, installed: str) -> bool:
@@ -59,9 +86,9 @@ def is_newer(latest: str, installed: str) -> bool:
 class ReleaseUpdate(WatchEntity, UpdateEntity):
     """Installed version against the latest release of the repository."""
 
-    def __init__(self, coordinator: WatchCoordinator) -> None:
+    def __init__(self, coordinator: WatchCoordinator, key: str = "release_update") -> None:
         """Name the entity."""
-        super().__init__(coordinator, "release_update")
+        super().__init__(coordinator, key)
         self._source: str | None = coordinator.config.get(CONF_INSTALLED_ENTITY) or None
         self._fixed: str | None = coordinator.config.get(CONF_INSTALLED_VERSION) or None
 
@@ -113,3 +140,73 @@ class ReleaseUpdate(WatchEntity, UpdateEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Repository and source of the installed version."""
         return {"repository": self.coordinator.repository, "installed_from": self._source}
+
+
+class ImageUpdate(ReleaseUpdate):
+    """Installed image against the image published under the tag."""
+
+    _attr_supported_features = UpdateEntityFeature.RELEASE_NOTES
+
+    def __init__(self, coordinator: WatchCoordinator) -> None:
+        """Name the entity."""
+        super().__init__(coordinator, "image_update")
+
+    def _version_of(self, digest: str) -> str | None:
+        """Version of a digest seen by the watch (full or short digest)."""
+        for item in self.state_data.get("history") or []:
+            known = digest_hex(item.get("digest") or "")
+            if known and known.startswith(digest):
+                return item.get("version") or short_digest(item["digest"])
+        return None
+
+    @property
+    def installed_version(self) -> str | None:
+        """Version of the installed image (its digest when it is unknown)."""
+        value = super().installed_version
+        if value is None or (digest := digest_hex(value)) is None:
+            return value
+        return self._version_of(digest) or f"sha256:{digest[:12]}"
+
+    @property
+    def latest_version(self) -> str | None:
+        """Version published under the tag, else its short digest."""
+        return self.state_data.get("version") or short_digest(self.state_data.get("digest"))
+
+    @property
+    def release_url(self) -> str | None:
+        """Releases of the source repository, else the page of the image."""
+        return self.state_data.get("url") or self.coordinator.url
+
+    def version_is_newer(self, latest_version: str, installed_version: str) -> bool:
+        """Digests have no order: another one is an update."""
+        if latest_version.startswith("sha256:") or installed_version.startswith("sha256:"):
+            return latest_version != installed_version
+        return is_newer(latest_version, installed_version)
+
+    async def async_release_notes(self) -> str | None:
+        """Return the notes of the GitHub release of the published version."""
+        repository = self.coordinator.repository
+        version = self.state_data.get("version")
+        if not repository or not version:
+            return None
+        candidates = dict.fromkeys(
+            (version, version.split("-", 1)[0], f"v{_clean(version)}", _clean(version))
+        )
+        for tag in candidates:
+            try:
+                release = await self.coordinator.client.request(
+                    f"/repos/{repository}/releases/tags/{quote(tag, safe='')}"
+                )
+            except GitHubError:
+                continue
+            return release.get("body") or None
+        return None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Image, repository and source of the installed version."""
+        return {
+            "image": str(self.coordinator.image),
+            "repository": self.coordinator.repository or None,
+            "installed_from": self._source,
+        }

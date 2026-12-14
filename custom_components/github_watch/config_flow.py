@@ -581,6 +581,9 @@ class ImageWatchFlow(_WatchFlow):
                     TextSelector()
                 ),
                 **self._common_schema(values),
+                vol.Optional(
+                    CONF_INSTALLED_ENTITY, description=_suggested(values, CONF_INSTALLED_ENTITY)
+                ): EntitySelector(),
             }
         )
 
@@ -610,5 +613,6 @@ class ImageWatchFlow(_WatchFlow):
             CONF_IMAGE: str(image),
             CONF_REPOSITORY: repository,
             **self._common_data(user_input),
+            CONF_INSTALLED_ENTITY: user_input.get(CONF_INSTALLED_ENTITY) or "",
         }
         return data, str(image), f"{SUBENTRY_IMAGE}:{image.registry}/{image.repository}:{image.tag}"

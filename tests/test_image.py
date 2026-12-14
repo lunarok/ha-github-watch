@@ -432,3 +432,86 @@ async def test_image_watch_does_not_count_in_github_budget(
         )
     await make_entry(*images)
     assert ir.async_get(hass).async_get_issue(DOMAIN, "rate_limit_too_low") is None
+
+
+# ---------------------------------------------------------------------------
+# Installed image (update entity)
+# ---------------------------------------------------------------------------
+
+
+async def test_image_update_from_portainer_digest(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    aioclient_mock: AiohttpClientMocker,
+    make_entry: MakeEntry,
+) -> None:
+    """A short digest read from an entity is shown as the version it was published as."""
+    source = "update.example_image"
+    hass.states.async_set(source, "off", {"installed_version": "sha256:" + "1" * 12})
+    _mock_image(aioclient_mock, DIGEST_1, version="1.1.0")
+    entry = await make_entry(watch("image", installed_entity=source))
+    subentry_id = next(iter(entry.subentries))
+    update_id = er.async_get(hass).async_get_entity_id(
+        "update", DOMAIN, f"{subentry_id}_image_update"
+    )
+    assert update_id is not None
+    state = hass.states.get(update_id)
+    assert state.state == "off"
+    assert state.attributes["installed_version"] == "1.1.0"
+    assert state.attributes["latest_version"] == "1.1.0"
+    assert state.attributes["image"] == IMAGE
+    assert state.attributes["installed_from"] == source
+
+    # A new image is published: the installed digest is still known.
+    coordinator = entry.runtime_data.coordinators[subentry_id]
+    _reset(aioclient_mock)
+    _mock_image(aioclient_mock, DIGEST_2, version="1.2.0")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    state = hass.states.get(update_id)
+    assert state.state == "on"
+    assert (state.attributes["installed_version"], state.attributes["latest_version"]) == (
+        "1.1.0",
+        "1.2.0",
+    )
+    assert state.attributes["release_url"] == f"https://github.com/{REPOSITORY}/releases"
+
+    # Notes of the matching release: "1.2.0" does not exist, "v1.2.0" does.
+    aioclient_mock.get(f"{REPO_URL}/releases/tags/1.2.0", status=HTTPStatus.NOT_FOUND)
+    aioclient_mock.get(f"{REPO_URL}/releases/tags/v1.2.0", json={"body": "Faster startup"})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "update/release_notes", "entity_id": update_id})
+    assert (await client.receive_json())["result"] == "Faster startup"
+
+    # The card shows the installed version while an update is available.
+    await client.send_json_auto_id({"type": f"{DOMAIN}/watches"})
+    result = (await client.receive_json())["result"]["watches"][0]
+    assert (result["installed"], result["update_available"]) == ("1.1.0", True)
+
+    # The container is updated: the entity follows at once.
+    hass.states.async_set(source, "off", {"installed_version": "sha256:" + "2" * 12})
+    await hass.async_block_till_done()
+    state = hass.states.get(update_id)
+    assert state.state == "off"
+    assert state.attributes["installed_version"] == "1.2.0"
+
+    # A digest the watch never saw stays a digest, and is an update.
+    hass.states.async_set(source, "off", {"installed_version": "sha256:" + "9" * 12})
+    await hass.async_block_till_done()
+    state = hass.states.get(update_id)
+    assert state.state == "on"
+    assert state.attributes["installed_version"] == "sha256:999999999999"
+
+
+async def test_image_update_from_a_version_sensor(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, make_entry: MakeEntry
+) -> None:
+    hass.states.async_set("sensor.example_version", "1.0.0")
+    _mock_image(aioclient_mock, DIGEST_1, version="1.1.0")
+    entry = await make_entry(watch("image", installed_entity="sensor.example_version"))
+    update_id = er.async_get(hass).async_get_entity_id(
+        "update", DOMAIN, f"{next(iter(entry.subentries))}_image_update"
+    )
+    state = hass.states.get(update_id)
+    assert state.state == "on"
+    assert state.attributes["installed_version"] == "1.0.0"
