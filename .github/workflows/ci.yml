@@ -106,6 +106,3 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # The icons ship in custom_components/github_watch/brand/ (HA 2026.3+),
-          # not in the home-assistant/brands repository this check looks at.
-          ignore: brands
