@@ -1,0 +1,40 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "keyword_found": {
+        "default": "mdi:text-search",
+        "state": {
+          "on": "mdi:text-box-check"
+        }
+      }
+    },
+    "sensor": {
+      "comments": {
+        "default": "mdi:comment-multiple-outline"
+      },
+      "issue_state": {
+        "default": "mdi:record-circle-outline",
+        "state": {
+          "closed_completed": "mdi:check-circle-outline",
+          "closed_not_planned": "mdi:close-circle-outline",
+          "merged": "mdi:source-merge",
+          "open": "mdi:record-circle-outline"
+        }
+      },
+      "last_check": {
+        "default": "mdi:clock-check-outline"
+      },
+      "latest_release": {
+        "default": "mdi:tag-outline"
+      },
+      "rate_limit_remaining": {
+        "default": "mdi:speedometer"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "service": "mdi:refresh"
+    }
+  }
+}

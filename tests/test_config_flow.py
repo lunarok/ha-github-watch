@@ -20,9 +20,8 @@ from custom_components.github_watch.const import (
     DOMAIN,
 )
 
+from .conftest import NOTIFY_ACTION
 from .const import RATE_LIMIT, RATE_LIMIT_URL, REPO_URL
-
-NOTIFY_ACTION = [{"action": "script.send_message", "data": {"message": "{{ message }}"}}]
 
 
 @pytest.fixture
@@ -112,6 +111,8 @@ async def test_reconfigure_token(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert entry.data[CONF_TOKEN] == "new"
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_reauth(
@@ -129,6 +130,8 @@ async def test_reauth(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reauth_successful"
     assert entry.data[CONF_TOKEN] is None
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_options(hass: HomeAssistant, entry: MockConfigEntry) -> None:

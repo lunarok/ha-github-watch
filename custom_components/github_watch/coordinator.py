@@ -1,0 +1,478 @@
+"""One coordinator per watch: read GitHub, compare, fire events and notify.
+
+Each check compares GitHub with the state kept in the storage.
+
+Rules:
+- The first check of a watch only records the state: no event, no notification.
+- Later, a change is compared with the state kept in the storage, never with
+  "unknown" or "unavailable": a restart or a failed check notifies nothing.
+- When several releases came out between two checks, all are reported and
+  the keyword is searched in each of them.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+import logging
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.config_entries import ConfigSubentry
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
+
+from . import messages
+from .api import (
+    GitHubAuthError,
+    GitHubClient,
+    GitHubConnectionError,
+    GitHubNotFoundError,
+    GitHubRateLimitError,
+)
+from .const import (
+    CONF_CASE_SENSITIVE,
+    CONF_INSTRUCTION,
+    CONF_INTERVAL,
+    CONF_IS_PULL,
+    CONF_KEYWORDS,
+    CONF_NOTIFY,
+    CONF_NUMBER,
+    CONF_PRERELEASES,
+    CONF_REGEX,
+    CONF_REPOSITORY,
+    DEFAULT_INTERVAL,
+    DOMAIN,
+    EVENT_ISSUE_CLOSED,
+    EVENT_ISSUE_REOPENED,
+    EVENT_KEYWORD_FOUND,
+    EVENT_NEW_RELEASE,
+    GITHUB_URL,
+    ISSUE_CLOSED_COMPLETED,
+    ISSUE_CLOSED_NOT_PLANNED,
+    ISSUE_MERGED,
+    ISSUE_OPEN,
+    SUBENTRY_ISSUE,
+    SUBENTRY_KEYWORD,
+)
+from .matcher import InvalidPatternError, build_pattern, search
+from .notifier import Notification, Notifier
+from .store import WatchStore
+
+if TYPE_CHECKING:
+    from . import GitHubWatchConfigEntry
+
+_LOGGER = logging.getLogger(__name__)
+
+# Releases read at each check: enough to see those missed between two checks.
+RELEASES_PER_PAGE = 20
+# Most releases listed in an event or a notification.
+MAX_LISTED = 10
+
+
+def issue_state(issue: dict[str, Any], merged: bool | None) -> str:
+    """Return the state of an issue or pull request."""
+    if issue.get("state") != "closed":
+        return ISSUE_OPEN
+    if merged:
+        return ISSUE_MERGED
+    reason = issue.get("state_reason")
+    if reason == "completed" or (reason is None and "pull_request" not in issue):
+        return ISSUE_CLOSED_COMPLETED
+    return ISSUE_CLOSED_NOT_PLANNED
+
+
+class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+    """Check one watch at its own interval."""
+
+    config_entry: GitHubWatchConfigEntry
+
+    def __init__(  # noqa: PLR0917
+        self,
+        hass: HomeAssistant,
+        entry: GitHubWatchConfigEntry,
+        subentry: ConfigSubentry,
+        client: GitHubClient,
+        store: WatchStore,
+        notifier: Notifier,
+    ) -> None:
+        """Prepare the watch of a subentry."""
+        self.subentry = subentry
+        self.kind = subentry.subentry_type
+        self.client = client
+        self.store = store
+        self.notifier = notifier
+        self.config = subentry.data
+        self.repository: str = subentry.data[CONF_REPOSITORY]
+        hours = float(subentry.data.get(CONF_INTERVAL, DEFAULT_INTERVAL[self.kind]))
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} {subentry.title}",
+            update_interval=timedelta(hours=hours),
+        )
+        self.last_check: datetime | None = None
+        self.last_error: str | None = None
+
+    # ------------------------------------------------------------------
+    # Properties
+    # ------------------------------------------------------------------
+
+    @property
+    def watch_name(self) -> str:
+        """Name of the watch."""
+        return self.subentry.title
+
+    @property
+    def instruction(self) -> str:
+        """Instruction of the watch."""
+        return str(self.config.get(CONF_INSTRUCTION) or "")
+
+    @property
+    def url(self) -> str:
+        """Page watched on GitHub."""
+        if self.kind == SUBENTRY_ISSUE:
+            kind = "pull" if self.config.get(CONF_IS_PULL) else "issues"
+            return f"{GITHUB_URL}/{self.repository}/{kind}/{self.config[CONF_NUMBER]}"
+        return f"{GITHUB_URL}/{self.repository}/releases"
+
+    @property
+    def _issue_id(self) -> str:
+        return f"watch_not_found_{self.subentry.subentry_id}"
+
+    # ------------------------------------------------------------------
+    # Startup
+    # ------------------------------------------------------------------
+
+    def restore(self) -> bool:
+        """Use the stored state when it is recent enough; return whether it was."""
+        state = self.store.get(self.subentry.subentry_id)
+        if not state or not (last_check := dt_util.parse_datetime(state.get("last_check", ""))):
+            return False
+        self.last_check = last_check
+        self.async_set_updated_data(state)
+        assert self.update_interval is not None
+        return dt_util.utcnow() - last_check < self.update_interval
+
+    # ------------------------------------------------------------------
+    # Update
+    # ------------------------------------------------------------------
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        previous = self.store.get(self.subentry.subentry_id)
+        try:
+            if self.kind == SUBENTRY_ISSUE:
+                state = await self._async_check_issue(previous)
+            else:
+                state = await self._async_check_releases(previous)
+        except GitHubAuthError as err:
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN, translation_key="invalid_auth"
+            ) from err
+        except GitHubRateLimitError as err:
+            self.last_error = str(err)
+            retry = (err.reset - dt_util.utcnow()).total_seconds() + 30 if err.reset else None
+            if previous is not None:
+                # Keep the last state: the next check is only delayed.
+                _LOGGER.debug("%s: rate limit, next check after %s", self.name, err.reset)
+                return previous
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="rate_limited",
+                translation_placeholders={"reset": str(err.reset)},
+                retry_after=max(retry, 60) if retry else None,
+            ) from err
+        except GitHubNotFoundError as err:
+            self.last_error = str(err)
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                self._issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.ERROR,
+                translation_key="watch_not_found",
+                translation_placeholders={"watch": self.watch_name, "url": self.url},
+            )
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="not_found",
+                translation_placeholders={"watch": self.watch_name},
+            ) from err
+        except GitHubConnectionError as err:
+            self.last_error = str(err)
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="cannot_connect",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
+        self.last_error = None
+        self.last_check = dt_util.utcnow()
+        state["last_check"] = self.last_check.isoformat()
+        self.store.set(self.subentry.subentry_id, state)
+        return state
+
+    # ------------------------------------------------------------------
+    # Releases (release and keyword watches)
+    # ------------------------------------------------------------------
+
+    def _eligible(self, releases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        if self.config.get(CONF_PRERELEASES):
+            return releases
+        return [release for release in releases if not release.get("prerelease")]
+
+    async def _async_check_releases(self, previous: dict[str, Any] | None) -> dict[str, Any]:
+        releases = self._eligible(
+            await self.client.get_releases(self.repository, RELEASES_PER_PAGE)
+        )
+        state: dict[str, Any] = dict(previous or {})
+        if not releases:
+            state.update(tag=None)
+            return state
+        latest = releases[0]
+        last_tag = (previous or {}).get("tag")
+        if previous is None or last_tag is None:
+            new: list[dict[str, Any]] = []
+            first = True
+        else:
+            tags = [release.get("tag_name") for release in releases]
+            new = releases[: tags.index(last_tag)] if last_tag in tags else [latest]
+            first = False
+        state.update(
+            tag=latest.get("tag_name"),
+            release_name=latest.get("name") or latest.get("tag_name"),
+            url=latest.get("html_url"),
+            published_at=latest.get("published_at"),
+            prerelease=bool(latest.get("prerelease")),
+        )
+        if new:
+            state["previous_tag"] = last_tag
+            state["changed_at"] = dt_util.utcnow().isoformat()
+        if self.kind == SUBENTRY_KEYWORD:
+            self._search_keyword(state, [latest] if first else new, notify=not first)
+        elif new:
+            state["pending"] = True
+            self._new_releases(new, last_tag)
+        return state
+
+    def _new_releases(self, new: list[dict[str, Any]], previous: str | None) -> None:
+        latest = new[0]
+        tags = [release.get("tag_name") for release in new[:MAX_LISTED]]
+        data = {
+            "tag": latest.get("tag_name"),
+            "name": latest.get("name") or latest.get("tag_name"),
+            "url": latest.get("html_url"),
+            "published_at": latest.get("published_at"),
+            "prerelease": bool(latest.get("prerelease")),
+            "previous_tag": previous,
+            "new_tags": tags,
+        }
+        self._fire(EVENT_NEW_RELEASE, data)
+        lang = messages.language(self.hass)
+        if len(new) > 1:
+            body = messages.text(
+                lang,
+                "new_releases",
+                count=len(new),
+                repository=self.repository,
+                tags=", ".join(tags),
+            )
+        else:
+            body = messages.text(
+                lang,
+                "new_release",
+                repository=self.repository,
+                previous=previous or messages.text(lang, "none"),
+                tag=data["tag"],
+            )
+        self._notify(
+            EVENT_NEW_RELEASE,
+            messages.text(lang, "new_release_title", watch=self.watch_name, tag=data["tag"]),
+            body,
+            data["url"],
+        )
+
+    def _search_keyword(
+        self, state: dict[str, Any], releases: list[dict[str, Any]], *, notify: bool
+    ) -> None:
+        if not releases:
+            return
+        try:
+            pattern = build_pattern(
+                self.config.get(CONF_KEYWORDS),
+                self.config.get(CONF_REGEX),
+                bool(self.config.get(CONF_CASE_SENSITIVE)),
+            )
+        except InvalidPatternError as err:
+            self.last_error = str(err)
+            return
+        if pattern is None:
+            return
+        found = []
+        for release in releases:
+            if match := search(pattern, release.get("body")):
+                found.append((release, match))
+        if not found:
+            state["match"] = None
+            return
+        release, match = found[0]
+        state["match"] = {
+            "tag": release.get("tag_name"),
+            "text": match.text,
+            "excerpt": match.excerpt,
+            "url": release.get("html_url"),
+            "tags": [r.get("tag_name") for r, _ in found[:MAX_LISTED]],
+        }
+        if not notify:
+            return
+        state["pending"] = True
+        state["changed_at"] = dt_util.utcnow().isoformat()
+        data = {
+            "tag": release.get("tag_name"),
+            "url": release.get("html_url"),
+            "text": match.text,
+            "excerpt": match.excerpt,
+            "matches": [
+                {
+                    "tag": r.get("tag_name"),
+                    "url": r.get("html_url"),
+                    "text": m.text,
+                    "excerpt": m.excerpt,
+                }
+                for r, m in found[:MAX_LISTED]
+            ],
+        }
+        self._fire(EVENT_KEYWORD_FOUND, data)
+        lang = messages.language(self.hass)
+        self._notify(
+            EVENT_KEYWORD_FOUND,
+            messages.text(lang, "keyword_title", watch=self.watch_name, tag=data["tag"]),
+            messages.text(
+                lang,
+                "keyword",
+                text=match.text,
+                tags=", ".join(state["match"]["tags"]),
+                repository=self.repository,
+                excerpt=match.excerpt,
+            ),
+            data["url"],
+        )
+
+    # ------------------------------------------------------------------
+    # Issue or pull request
+    # ------------------------------------------------------------------
+
+    async def _async_check_issue(self, previous: dict[str, Any] | None) -> dict[str, Any]:
+        number = int(self.config[CONF_NUMBER])
+        issue = await self.client.get_issue(self.repository, number)
+        is_pull = "pull_request" in issue
+        merged: bool | None = None
+        if is_pull and issue.get("state") == "closed":
+            merged_at = (issue.get("pull_request") or {}).get("merged_at")
+            if merged_at is None and "merged_at" not in (issue.get("pull_request") or {}):
+                merged = bool((await self.client.get_pull(self.repository, number)).get("merged"))
+            else:
+                merged = merged_at is not None
+        state: dict[str, Any] = dict(previous or {})
+        new_state = issue_state(issue, merged)
+        state.update(
+            state=new_state,
+            title=issue.get("title"),
+            url=issue.get("html_url"),
+            is_pull=is_pull,
+            state_reason=issue.get("state_reason"),
+            closed_at=issue.get("closed_at"),
+            comments=issue.get("comments"),
+            labels=[label.get("name") for label in issue.get("labels") or []],
+        )
+        old_state = (previous or {}).get("state")
+        if previous is None or old_state is None or old_state == new_state:
+            return state
+        state["changed_at"] = dt_util.utcnow().isoformat()
+        lang = messages.language(self.hass)
+        kind = messages.text(lang, "pull" if is_pull else "issue")
+        ref = f"{self.repository}#{number}"
+        data = {
+            "state": new_state,
+            "previous_state": old_state,
+            "title": issue.get("title"),
+            "url": issue.get("html_url"),
+            "number": number,
+            "is_pull": is_pull,
+            "state_reason": issue.get("state_reason"),
+            "closed_at": issue.get("closed_at"),
+        }
+        if new_state == ISSUE_OPEN:
+            state["pending"] = False
+            self._fire(EVENT_ISSUE_REOPENED, data)
+            self._notify(
+                EVENT_ISSUE_REOPENED,
+                messages.text(lang, "reopened_title", watch=self.watch_name),
+                messages.text(lang, "reopened", kind=kind, ref=ref, title=issue.get("title")),
+                data["url"],
+            )
+            return state
+        state["pending"] = True
+        self._fire(EVENT_ISSUE_CLOSED, data)
+        resolved = new_state in (ISSUE_CLOSED_COMPLETED, ISSUE_MERGED)
+        closed_at = dt_util.parse_datetime(issue.get("closed_at") or "")
+        date = dt_util.as_local(closed_at).strftime("%Y-%m-%d %H:%M") if closed_at else "?"
+        body = messages.text(lang, new_state, kind=kind, ref=ref, date=date, title=data["title"])
+        self._notify(
+            EVENT_ISSUE_CLOSED,
+            messages.text(
+                lang, "closed_title", icon="🎉" if resolved else "📌", watch=self.watch_name
+            ),
+            body,
+            data["url"],
+            instruction=self.instruction if resolved else messages.text(lang, "read_comments"),
+        )
+        return state
+
+    # ------------------------------------------------------------------
+    # Events and notification
+    # ------------------------------------------------------------------
+
+    def _fire(self, event: str, data: dict[str, Any]) -> None:
+        self.hass.bus.async_fire(
+            event,
+            {
+                "watch": self.watch_name,
+                "watch_id": self.subentry.subentry_id,
+                "watch_type": self.kind,
+                "repository": self.repository,
+                "instruction": self.instruction,
+                **data,
+            },
+        )
+
+    def _notify(
+        self,
+        event: str,
+        title: str,
+        body: str,
+        url: str | None,
+        *,
+        instruction: str | None = None,
+    ) -> None:
+        if not self.config.get(CONF_NOTIFY, True):
+            return
+        instruction = self.instruction if instruction is None else instruction
+        lang = messages.language(self.hass)
+        message = body
+        if instruction:
+            message = f"{body}\n{messages.text(lang, 'instruction', instruction=instruction)}"
+        notification = Notification(
+            title=title,
+            message=message,
+            url=url,
+            watch=self.watch_name,
+            repository=self.repository,
+            instruction=self.instruction,
+            event=event,
+        )
+        self.config_entry.async_create_background_task(
+            self.hass, self.notifier.async_send(notification), f"{DOMAIN} notify {event}"
+        )
