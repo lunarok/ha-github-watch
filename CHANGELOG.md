@@ -7,6 +7,38 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.1.1 (2026-12-14)
+
+### English
+
+#### New
+
+- None
+
+#### Fixes
+
+- After a restart, a watch is checked again one interval after its last check, not one interval after the restart. Before, restarts closer together than the interval could postpone a check again and again.
+- The "GitHub requests left" sensor is known right after a restart, also without a token. Before, it stayed unknown until the next check of a watch, hours later.
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- Aucune
+
+#### Corrections
+
+- Après un redémarrage, une veille est de nouveau vérifiée un intervalle après sa dernière vérification, et non un intervalle après le redémarrage. Avant, des redémarrages plus rapprochés que l'intervalle pouvaient repousser une vérification indéfiniment.
+- Le capteur « Requêtes GitHub restantes » est connu dès le redémarrage, aussi sans jeton. Avant, il restait inconnu jusqu'à la vérification suivante d'une veille, des heures plus tard.
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.1.0 (2026-12-14)
 
 ### English
