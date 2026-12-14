@@ -41,7 +41,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["D", "PLR0915"]
+"tests/**" = ["D", "PLR0915", "PLR0917"]
 ".github/scripts/**" = ["D"]
 
 [tool.ruff.lint.isort]

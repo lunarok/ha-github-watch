@@ -1,12 +1,267 @@
 {
   "config": {
     "abort": {
+      "reauth_successful": "Le jeton a été modifié.",
+      "reconfigure_successful": "Le jeton a été modifié.",
       "single_instance_allowed": "Veille GitHub est déjà configurée : ajoutez une veille à l'entrée existante."
     },
+    "error": {
+      "cannot_connect": "Impossible de joindre GitHub. Réessayez plus tard.",
+      "invalid_auth": "GitHub a refusé le jeton.",
+      "rate_limited": "Limite de requêtes GitHub atteinte. Réessayez plus tard."
+    },
     "step": {
+      "reauth_confirm": {
+        "data": {
+          "token": "Jeton"
+        },
+        "data_description": {
+          "token": "Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule sur les dépôts publics, fait passer la limite de 60 à 5 000 requêtes par heure. Laissez vide pour utiliser GitHub sans compte."
+        },
+        "description": "Saisissez un nouveau jeton, ou laissez vide pour utiliser GitHub sans compte.",
+        "title": "GitHub a refusé le jeton"
+      },
+      "reconfigure": {
+        "data": {
+          "token": "Jeton"
+        },
+        "data_description": {
+          "token": "Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule sur les dépôts publics, fait passer la limite de 60 à 5 000 requêtes par heure. Laissez vide pour utiliser GitHub sans compte."
+        },
+        "description": "Saisissez un nouveau jeton, ou laissez vide pour utiliser GitHub sans compte.",
+        "title": "Changer le jeton"
+      },
       "user": {
-        "description": "Configurer Veille GitHub.",
+        "data": {
+          "notify_action": "Action de notification",
+          "notify_enabled": "Envoyer des notifications",
+          "notify_entities": "Entités de notification",
+          "token": "Jeton"
+        },
+        "data_description": {
+          "notify_action": "Actions lancées à chaque notification, avec les variables title, message et url (par exemple un script qui envoie un message Telegram).",
+          "notify_enabled": "Active ou coupe toutes les notifications. Les événements sont toujours émis.",
+          "notify_entities": "Entités notify qui reçoivent le message (notify.send_message).",
+          "token": "Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule sur les dépôts publics, fait passer la limite de 60 à 5 000 requêtes par heure. Laissez vide pour utiliser GitHub sans compte."
+        },
+        "description": "Suivez des versions, des tickets, des pull requests et des mots-clés dans les notes de version. Ajoutez ensuite les veilles depuis la page de l'intégration.",
         "title": "Veille GitHub"
+      }
+    }
+  },
+  "config_subentries": {
+    "issue": {
+      "abort": {
+        "already_configured": "Cette veille existe déjà.",
+        "reconfigure_successful": "La veille a été modifiée."
+      },
+      "entry_type": "Ticket ou pull request",
+      "error": {
+        "cannot_connect": "Impossible de joindre GitHub. Réessayez plus tard.",
+        "invalid_auth": "GitHub a refusé le jeton.",
+        "invalid_issue": "Écrivez propriétaire/dépôt#numéro, ou collez l'URL du ticket ou de la pull request.",
+        "not_found": "Introuvable sur GitHub (ou privé).",
+        "rate_limited": "Limite de requêtes GitHub atteinte jusqu'à {reset}. Ajoutez un jeton ou réessayez plus tard."
+      },
+      "initiate_flow": {
+        "user": "Suivre un ticket ou une pull request"
+      },
+      "step": {
+        "reconfigure": {
+          "data": {
+            "instruction": "Consigne",
+            "interval": "Vérifier toutes les",
+            "issue": "Ticket ou pull request",
+            "name": "Nom",
+            "notify": "Notifier"
+          },
+          "data_description": {
+            "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
+            "interval": "Heures entre deux vérifications. Sans jeton, GitHub autorise 60 requêtes par heure pour toutes les veilles.",
+            "issue": "propriétaire/dépôt#numéro, ou collez son URL.",
+            "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
+            "notify": "Envoyer une notification quand cette veille change."
+          },
+          "description": "Suivre l'état d'un ticket ou d'une pull request.",
+          "title": "Modifier la veille de ticket"
+        },
+        "user": {
+          "data": {
+            "instruction": "Consigne",
+            "interval": "Vérifier toutes les",
+            "issue": "Ticket ou pull request",
+            "name": "Nom",
+            "notify": "Notifier"
+          },
+          "data_description": {
+            "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
+            "interval": "Heures entre deux vérifications. Sans jeton, GitHub autorise 60 requêtes par heure pour toutes les veilles.",
+            "issue": "propriétaire/dépôt#numéro, ou collez son URL.",
+            "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
+            "notify": "Envoyer une notification quand cette veille change."
+          },
+          "description": "Suivre l'état d'un ticket ou d'une pull request.",
+          "title": "Suivre un ticket ou une pull request"
+        }
+      }
+    },
+    "keyword": {
+      "abort": {
+        "already_configured": "Cette veille existe déjà.",
+        "reconfigure_successful": "La veille a été modifiée."
+      },
+      "entry_type": "Mot-clé dans les notes de version",
+      "error": {
+        "cannot_connect": "Impossible de joindre GitHub. Réessayez plus tard.",
+        "invalid_auth": "GitHub a refusé le jeton.",
+        "invalid_regex": "Expression régulière invalide : {test_result}",
+        "invalid_repository": "Écrivez propriétaire/dépôt, ou collez l'URL du dépôt.",
+        "no_keyword": "Indiquez au moins un mot-clé ou une expression régulière.",
+        "not_found": "Introuvable sur GitHub (ou privé).",
+        "rate_limited": "Limite de requêtes GitHub atteinte jusqu'à {reset}. Ajoutez un jeton ou réessayez plus tard.",
+        "test_result": "Test : {test_result} (videz le texte de test pour enregistrer)."
+      },
+      "initiate_flow": {
+        "user": "Chercher un mot-clé dans les notes de version"
+      },
+      "step": {
+        "reconfigure": {
+          "data": {
+            "case_sensitive": "Sensible à la casse",
+            "include_prereleases": "Inclure les préversions",
+            "instruction": "Consigne",
+            "interval": "Vérifier toutes les",
+            "keywords": "Mots-clés",
+            "name": "Nom",
+            "notify": "Notifier",
+            "regex": "Expression régulière (avancé)",
+            "repository": "Dépôt",
+            "test_text": "Texte de test"
+          },
+          "data_description": {
+            "case_sensitive": "Distinguer majuscules et minuscules.",
+            "include_prereleases": "Suivre aussi les préversions (bêta, release candidates).",
+            "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
+            "interval": "Heures entre deux vérifications. Sans jeton, GitHub autorise 60 requêtes par heure pour toutes les veilles.",
+            "keywords": "N'importe lequel de ces mots ou expressions.",
+            "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
+            "notify": "Envoyer une notification quand cette veille change.",
+            "regex": "Expression régulière Python. Elle remplace les mots-clés si elle est donnée.",
+            "repository": "propriétaire/dépôt, ou l'URL du dépôt.",
+            "test_text": "Collez un texte pour tester les mots-clés ou l'expression : le résultat s'affiche et rien n'est enregistré."
+          },
+          "description": "Chercher des mots-clés, ou une expression régulière, dans les notes de chaque nouvelle version. Toutes les versions publiées depuis la dernière vérification sont fouillées.",
+          "title": "Modifier la veille de mot-clé"
+        },
+        "user": {
+          "data": {
+            "case_sensitive": "Sensible à la casse",
+            "include_prereleases": "Inclure les préversions",
+            "instruction": "Consigne",
+            "interval": "Vérifier toutes les",
+            "keywords": "Mots-clés",
+            "name": "Nom",
+            "notify": "Notifier",
+            "regex": "Expression régulière (avancé)",
+            "repository": "Dépôt",
+            "test_text": "Texte de test"
+          },
+          "data_description": {
+            "case_sensitive": "Distinguer majuscules et minuscules.",
+            "include_prereleases": "Suivre aussi les préversions (bêta, release candidates).",
+            "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
+            "interval": "Heures entre deux vérifications. Sans jeton, GitHub autorise 60 requêtes par heure pour toutes les veilles.",
+            "keywords": "N'importe lequel de ces mots ou expressions.",
+            "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
+            "notify": "Envoyer une notification quand cette veille change.",
+            "regex": "Expression régulière Python. Elle remplace les mots-clés si elle est donnée.",
+            "repository": "propriétaire/dépôt, ou l'URL du dépôt.",
+            "test_text": "Collez un texte pour tester les mots-clés ou l'expression : le résultat s'affiche et rien n'est enregistré."
+          },
+          "description": "Chercher des mots-clés, ou une expression régulière, dans les notes de chaque nouvelle version. Toutes les versions publiées depuis la dernière vérification sont fouillées.",
+          "title": "Chercher un mot-clé dans les notes de version"
+        }
+      }
+    },
+    "release": {
+      "abort": {
+        "already_configured": "Cette veille existe déjà.",
+        "reconfigure_successful": "La veille a été modifiée."
+      },
+      "entry_type": "Version",
+      "error": {
+        "cannot_connect": "Impossible de joindre GitHub. Réessayez plus tard.",
+        "invalid_auth": "GitHub a refusé le jeton.",
+        "invalid_repository": "Écrivez propriétaire/dépôt, ou collez l'URL du dépôt.",
+        "not_found": "Introuvable sur GitHub (ou privé).",
+        "rate_limited": "Limite de requêtes GitHub atteinte jusqu'à {reset}. Ajoutez un jeton ou réessayez plus tard."
+      },
+      "initiate_flow": {
+        "user": "Suivre une version"
+      },
+      "step": {
+        "reconfigure": {
+          "data": {
+            "include_prereleases": "Inclure les préversions",
+            "instruction": "Consigne",
+            "interval": "Vérifier toutes les",
+            "name": "Nom",
+            "notify": "Notifier",
+            "repository": "Dépôt"
+          },
+          "data_description": {
+            "include_prereleases": "Suivre aussi les préversions (bêta, release candidates).",
+            "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
+            "interval": "Heures entre deux vérifications. Sans jeton, GitHub autorise 60 requêtes par heure pour toutes les veilles.",
+            "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
+            "notify": "Envoyer une notification quand cette veille change.",
+            "repository": "propriétaire/dépôt, ou l'URL du dépôt."
+          },
+          "description": "Suivre la dernière version d'un dépôt.",
+          "title": "Modifier la veille de version"
+        },
+        "user": {
+          "data": {
+            "include_prereleases": "Inclure les préversions",
+            "instruction": "Consigne",
+            "interval": "Vérifier toutes les",
+            "name": "Nom",
+            "notify": "Notifier",
+            "repository": "Dépôt"
+          },
+          "data_description": {
+            "include_prereleases": "Suivre aussi les préversions (bêta, release candidates).",
+            "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
+            "interval": "Heures entre deux vérifications. Sans jeton, GitHub autorise 60 requêtes par heure pour toutes les veilles.",
+            "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
+            "notify": "Envoyer une notification quand cette veille change.",
+            "repository": "propriétaire/dépôt, ou l'URL du dépôt."
+          },
+          "description": "Suivre la dernière version d'un dépôt.",
+          "title": "Suivre une version"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": "Impossible de joindre GitHub : {error}",
+    "invalid_auth": "GitHub a refusé le jeton."
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "notify_action": "Action de notification",
+          "notify_enabled": "Envoyer des notifications",
+          "notify_entities": "Entités de notification"
+        },
+        "data_description": {
+          "notify_action": "Actions lancées à chaque notification, avec les variables title, message et url (par exemple un script qui envoie un message Telegram).",
+          "notify_enabled": "Active ou coupe toutes les notifications. Les événements sont toujours émis.",
+          "notify_entities": "Entités notify qui reçoivent le message (notify.send_message)."
+        },
+        "description": "Comment Veille GitHub vous prévient quand une veille change.",
+        "title": "Notification"
       }
     }
   }

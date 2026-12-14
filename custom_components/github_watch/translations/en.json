@@ -1,12 +1,267 @@
 {
   "config": {
     "abort": {
+      "reauth_successful": "The token was changed.",
+      "reconfigure_successful": "The token was changed.",
       "single_instance_allowed": "GitHub Watch is already set up: add a watch to the existing entry."
     },
+    "error": {
+      "cannot_connect": "Cannot reach GitHub. Try again later.",
+      "invalid_auth": "GitHub refused the token.",
+      "rate_limited": "GitHub rate limit reached. Try again later."
+    },
     "step": {
+      "reauth_confirm": {
+        "data": {
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Optional. A fine-grained personal access token with read-only access to public repositories raises the limit from 60 to 5,000 requests per hour. Leave empty to use GitHub without an account."
+        },
+        "description": "Enter a new token, or leave empty to use GitHub without an account.",
+        "title": "GitHub refused the token"
+      },
+      "reconfigure": {
+        "data": {
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Optional. A fine-grained personal access token with read-only access to public repositories raises the limit from 60 to 5,000 requests per hour. Leave empty to use GitHub without an account."
+        },
+        "description": "Enter a new token, or leave empty to use GitHub without an account.",
+        "title": "Change the token"
+      },
       "user": {
-        "description": "Set up GitHub Watch.",
+        "data": {
+          "notify_action": "Notification action",
+          "notify_enabled": "Send notifications",
+          "notify_entities": "Notification entities",
+          "token": "Token"
+        },
+        "data_description": {
+          "notify_action": "Actions run for each notification, with the variables title, message and url (for example a script that sends a Telegram message).",
+          "notify_enabled": "Turn all notifications on or off. Events are always fired.",
+          "notify_entities": "notify entities that receive the message (notify.send_message).",
+          "token": "Optional. A fine-grained personal access token with read-only access to public repositories raises the limit from 60 to 5,000 requests per hour. Leave empty to use GitHub without an account."
+        },
+        "description": "Watch releases, issues, pull requests and keywords in release notes. Add the watches afterwards, from the integration page.",
         "title": "GitHub Watch"
+      }
+    }
+  },
+  "config_subentries": {
+    "issue": {
+      "abort": {
+        "already_configured": "This watch already exists.",
+        "reconfigure_successful": "The watch was changed."
+      },
+      "entry_type": "Issue or pull request",
+      "error": {
+        "cannot_connect": "Cannot reach GitHub. Try again later.",
+        "invalid_auth": "GitHub refused the token.",
+        "invalid_issue": "Write owner/repository#number, or paste the URL of the issue or pull request.",
+        "not_found": "Not found on GitHub (or private).",
+        "rate_limited": "GitHub rate limit reached until {reset}. Add a token or try again later."
+      },
+      "initiate_flow": {
+        "user": "Watch an issue or a pull request"
+      },
+      "step": {
+        "reconfigure": {
+          "data": {
+            "instruction": "Instruction",
+            "interval": "Check every",
+            "issue": "Issue or pull request",
+            "name": "Name",
+            "notify": "Notify"
+          },
+          "data_description": {
+            "instruction": "What to do when this watch changes. It is added to the notification and the events.",
+            "interval": "Hours between two checks. Without a token, GitHub allows 60 requests per hour for all watches.",
+            "issue": "owner/repository#number, or paste its URL.",
+            "name": "Name of the watch. Empty: the repository or the issue.",
+            "notify": "Send a notification when this watch changes."
+          },
+          "description": "Follow the state of an issue or a pull request.",
+          "title": "Change the issue watch"
+        },
+        "user": {
+          "data": {
+            "instruction": "Instruction",
+            "interval": "Check every",
+            "issue": "Issue or pull request",
+            "name": "Name",
+            "notify": "Notify"
+          },
+          "data_description": {
+            "instruction": "What to do when this watch changes. It is added to the notification and the events.",
+            "interval": "Hours between two checks. Without a token, GitHub allows 60 requests per hour for all watches.",
+            "issue": "owner/repository#number, or paste its URL.",
+            "name": "Name of the watch. Empty: the repository or the issue.",
+            "notify": "Send a notification when this watch changes."
+          },
+          "description": "Follow the state of an issue or a pull request.",
+          "title": "Watch an issue or a pull request"
+        }
+      }
+    },
+    "keyword": {
+      "abort": {
+        "already_configured": "This watch already exists.",
+        "reconfigure_successful": "The watch was changed."
+      },
+      "entry_type": "Keyword in release notes",
+      "error": {
+        "cannot_connect": "Cannot reach GitHub. Try again later.",
+        "invalid_auth": "GitHub refused the token.",
+        "invalid_regex": "Invalid regular expression: {test_result}",
+        "invalid_repository": "Write owner/repository, or paste the URL of the repository.",
+        "no_keyword": "Give at least one keyword or a regular expression.",
+        "not_found": "Not found on GitHub (or private).",
+        "rate_limited": "GitHub rate limit reached until {reset}. Add a token or try again later.",
+        "test_result": "Test: {test_result} (empty the test text to save)."
+      },
+      "initiate_flow": {
+        "user": "Search a keyword in release notes"
+      },
+      "step": {
+        "reconfigure": {
+          "data": {
+            "case_sensitive": "Case sensitive",
+            "include_prereleases": "Include pre-releases",
+            "instruction": "Instruction",
+            "interval": "Check every",
+            "keywords": "Keywords",
+            "name": "Name",
+            "notify": "Notify",
+            "regex": "Regular expression (advanced)",
+            "repository": "Repository",
+            "test_text": "Test text"
+          },
+          "data_description": {
+            "case_sensitive": "Make a difference between upper and lower case.",
+            "include_prereleases": "Also follow pre-releases (beta, release candidates).",
+            "instruction": "What to do when this watch changes. It is added to the notification and the events.",
+            "interval": "Hours between two checks. Without a token, GitHub allows 60 requests per hour for all watches.",
+            "keywords": "Any of these words or phrases.",
+            "name": "Name of the watch. Empty: the repository or the issue.",
+            "notify": "Send a notification when this watch changes.",
+            "regex": "Python regular expression. It replaces the keywords when given.",
+            "repository": "owner/repository, or the URL of the repository.",
+            "test_text": "Paste a text to test the keywords or the expression: the result is shown and nothing is saved."
+          },
+          "description": "Search keywords, or a regular expression, in the notes of each new release. Every release published since the last check is searched.",
+          "title": "Change the keyword watch"
+        },
+        "user": {
+          "data": {
+            "case_sensitive": "Case sensitive",
+            "include_prereleases": "Include pre-releases",
+            "instruction": "Instruction",
+            "interval": "Check every",
+            "keywords": "Keywords",
+            "name": "Name",
+            "notify": "Notify",
+            "regex": "Regular expression (advanced)",
+            "repository": "Repository",
+            "test_text": "Test text"
+          },
+          "data_description": {
+            "case_sensitive": "Make a difference between upper and lower case.",
+            "include_prereleases": "Also follow pre-releases (beta, release candidates).",
+            "instruction": "What to do when this watch changes. It is added to the notification and the events.",
+            "interval": "Hours between two checks. Without a token, GitHub allows 60 requests per hour for all watches.",
+            "keywords": "Any of these words or phrases.",
+            "name": "Name of the watch. Empty: the repository or the issue.",
+            "notify": "Send a notification when this watch changes.",
+            "regex": "Python regular expression. It replaces the keywords when given.",
+            "repository": "owner/repository, or the URL of the repository.",
+            "test_text": "Paste a text to test the keywords or the expression: the result is shown and nothing is saved."
+          },
+          "description": "Search keywords, or a regular expression, in the notes of each new release. Every release published since the last check is searched.",
+          "title": "Search a keyword in release notes"
+        }
+      }
+    },
+    "release": {
+      "abort": {
+        "already_configured": "This watch already exists.",
+        "reconfigure_successful": "The watch was changed."
+      },
+      "entry_type": "Release",
+      "error": {
+        "cannot_connect": "Cannot reach GitHub. Try again later.",
+        "invalid_auth": "GitHub refused the token.",
+        "invalid_repository": "Write owner/repository, or paste the URL of the repository.",
+        "not_found": "Not found on GitHub (or private).",
+        "rate_limited": "GitHub rate limit reached until {reset}. Add a token or try again later."
+      },
+      "initiate_flow": {
+        "user": "Watch a release"
+      },
+      "step": {
+        "reconfigure": {
+          "data": {
+            "include_prereleases": "Include pre-releases",
+            "instruction": "Instruction",
+            "interval": "Check every",
+            "name": "Name",
+            "notify": "Notify",
+            "repository": "Repository"
+          },
+          "data_description": {
+            "include_prereleases": "Also follow pre-releases (beta, release candidates).",
+            "instruction": "What to do when this watch changes. It is added to the notification and the events.",
+            "interval": "Hours between two checks. Without a token, GitHub allows 60 requests per hour for all watches.",
+            "name": "Name of the watch. Empty: the repository or the issue.",
+            "notify": "Send a notification when this watch changes.",
+            "repository": "owner/repository, or the URL of the repository."
+          },
+          "description": "Follow the latest release of a repository.",
+          "title": "Change the release watch"
+        },
+        "user": {
+          "data": {
+            "include_prereleases": "Include pre-releases",
+            "instruction": "Instruction",
+            "interval": "Check every",
+            "name": "Name",
+            "notify": "Notify",
+            "repository": "Repository"
+          },
+          "data_description": {
+            "include_prereleases": "Also follow pre-releases (beta, release candidates).",
+            "instruction": "What to do when this watch changes. It is added to the notification and the events.",
+            "interval": "Hours between two checks. Without a token, GitHub allows 60 requests per hour for all watches.",
+            "name": "Name of the watch. Empty: the repository or the issue.",
+            "notify": "Send a notification when this watch changes.",
+            "repository": "owner/repository, or the URL of the repository."
+          },
+          "description": "Follow the latest release of a repository.",
+          "title": "Watch a release"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": "Cannot reach GitHub: {error}",
+    "invalid_auth": "GitHub refused the token."
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "notify_action": "Notification action",
+          "notify_enabled": "Send notifications",
+          "notify_entities": "Notification entities"
+        },
+        "data_description": {
+          "notify_action": "Actions run for each notification, with the variables title, message and url (for example a script that sends a Telegram message).",
+          "notify_enabled": "Turn all notifications on or off. Events are always fired.",
+          "notify_entities": "notify entities that receive the message (notify.send_message)."
+        },
+        "description": "How GitHub Watch notifies you when a watch changes.",
+        "title": "Notification"
       }
     }
   }
