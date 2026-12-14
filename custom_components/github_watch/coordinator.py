@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
@@ -115,6 +115,8 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.last_check: datetime | None = None
         self.last_error: str | None = None
+        # Seconds until the first check after a restore (see ``restore``).
+        self._first_check_in: float | None = None
 
     # ------------------------------------------------------------------
     # Properties
@@ -154,7 +156,22 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.last_check = last_check
         self.async_set_updated_data(state)
         assert self.update_interval is not None
-        return dt_util.utcnow() - last_check < self.update_interval
+        due_in = (last_check + self.update_interval - dt_util.utcnow()).total_seconds()
+        if due_in <= 0:
+            return False
+        # Keep the rhythm of the checks: the next one is due one interval after
+        # the last check, not one interval after the restart. Otherwise a
+        # restart shorter than the interval would always push the check away.
+        self._first_check_in = due_in
+        return True
+
+    @override
+    def _schedule_refresh(self) -> None:
+        """Schedule the next check, sooner after a restore (see ``restore``)."""
+        if self._first_check_in is not None and self._listeners:
+            # The coordinator applies ``_retry_after`` once, to the next check.
+            self._retry_after, self._first_check_in = self._first_check_in, None
+        super()._schedule_refresh()
 
     # ------------------------------------------------------------------
     # Update

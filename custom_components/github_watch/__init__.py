@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
+import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -24,6 +25,8 @@ from .coordinator import WatchCoordinator
 from .notifier import Notifier
 from .services import async_setup_services
 from .store import WatchStore
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -54,7 +57,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: GitHubWatchConfigEntry) -> bool:
     """Set up GitHub Watch from a config entry."""
     client = GitHubClient(async_get_clientsession(hass), entry.data.get(CONF_TOKEN))
-    if client.has_token:
+    if not client.has_token:
+        # Read the rate limit now (``/rate_limit`` does not count in it): the
+        # watches restored from the storage send no request, so the remaining
+        # requests would stay unknown until their next check, hours later.
+        try:
+            await client.check_token()
+        except GitHubError as err:
+            _LOGGER.debug("GitHub Watch: rate limit not read at start: %s", err)
+    else:
         try:
             await client.check_token()
         except GitHubAuthError as err:
