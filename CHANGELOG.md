@@ -7,6 +7,42 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.2.0 (2026-12-14)
+
+### English
+
+#### New
+
+- **GitHub Watch card**, loaded by the integration (no Lovelace resource to add): one line per watch, sorted by last change, with its type, repository, a coloured state badge (open, resolved, not planned, merged, new release, keyword found), the date of the change and a link to GitHub.
+- While a change is to do, the card shows the instruction of the watch and a **Seen** button that acknowledges it. The excerpt of a keyword found is highlighted.
+- Options `title`, `entry`, `filter`, `only_pending` and `max_items`, all in the visual editor. Light and dark themes, phone screens, English and French.
+- After the update, reload the page of the browser once.
+
+#### Fixes
+
+- None
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- **Carte Veille GitHub**, chargée par l'intégration (aucune ressource Lovelace à ajouter) : une ligne par veille, triée par dernier changement, avec son type, le dépôt, un badge d'état en couleur (ouvert, résolu, non retenu, fusionnée, nouvelle version, mot-clé trouvé), la date du changement et un lien vers GitHub.
+- Tant qu'un changement est à faire, la carte affiche la consigne de la veille et un bouton **Vu** qui le marque comme vu. L'extrait d'un mot-clé trouvé est surligné.
+- Options `title`, `entry`, `filter`, `only_pending` et `max_items`, toutes dans l'éditeur visuel. Thèmes clair et sombre, écrans de téléphone, anglais et français.
+- Après la mise à jour, rechargez une fois la page du navigateur.
+
+#### Corrections
+
+- Aucune
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.1.2 (2026-12-14)
 
 ### English
