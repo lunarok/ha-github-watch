@@ -21,11 +21,13 @@ from .const import (
     ANONYMOUS_LIMIT,
     CONF_TOKEN,
     DOMAIN,
+    GITHUB_TYPES,
     SIGNAL_WATCHES_UPDATED,
     SUBENTRY_TYPES,
 )
 from .coordinator import WatchCoordinator
 from .notifier import Notifier
+from .registry import RegistryClient
 from .services import async_setup_services
 from .store import WatchStore
 from .websocket import async_setup_websocket
@@ -46,6 +48,7 @@ class GitHubWatchData:
     client: GitHubClient
     store: WatchStore
     notifier: Notifier
+    registry: RegistryClient
     coordinators: dict[str, WatchCoordinator] = field(default_factory=dict)
 
 
@@ -62,7 +65,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: GitHubWatchConfigEntry) -> bool:
     """Set up GitHub Watch from a config entry."""
-    client = GitHubClient(async_get_clientsession(hass), entry.data.get(CONF_TOKEN))
+    session = async_get_clientsession(hass)
+    client = GitHubClient(session, entry.data.get(CONF_TOKEN))
     if not client.has_token:
         # Read the rate limit now (``/rate_limit`` does not count in it): the
         # watches restored from the storage send no request, so the remaining
@@ -91,11 +95,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: GitHubWatchConfigEntry) 
     await store.async_load(entry.subentries)
     notifier = Notifier(hass, entry.options)
     await notifier.async_setup()
-    data = GitHubWatchData(client=client, store=store, notifier=notifier)
+    registry = RegistryClient(session)
+    data = GitHubWatchData(client=client, store=store, notifier=notifier, registry=registry)
     for subentry_id, subentry in entry.subentries.items():
         if subentry.subentry_type in SUBENTRY_TYPES:
             data.coordinators[subentry_id] = WatchCoordinator(
-                hass, entry, subentry, client, store, notifier
+                hass, entry, subentry, client, store, notifier, registry=registry
             )
     entry.runtime_data = data
 
@@ -116,7 +121,7 @@ def _async_check_budget(hass: HomeAssistant, data: GitHubWatchData) -> None:
     per_hour = sum(
         3600 / coordinator.update_interval.total_seconds()
         for coordinator in data.coordinators.values()
-        if coordinator.update_interval
+        if coordinator.update_interval and coordinator.kind in GITHUB_TYPES
     )
     if data.client.has_token or per_hour <= ANONYMOUS_LIMIT * BUDGET:
         ir.async_delete_issue(hass, DOMAIN, ISSUE_RATE_LIMIT)

@@ -37,6 +37,8 @@ dépôts entiers de votre compte.
   pour ajouter une veille ou lire des notes de version depuis un script.
 - Notification par l'action de votre choix (script, Telegram…) avec les
   variables `title`, `message` et `url`, ou par des entités `notify`.
+- Images de conteneurs (Docker Hub, GHCR, tout registre public) par étiquette :
+  une nouvelle image et sa version, sans utiliser la limite de GitHub.
 - Anglais et français.
 
 ## Installation
@@ -49,7 +51,10 @@ toutes les options, les entités, les événements et des exemples.
 
 ## Feuille de route
 
-- Plus tard : images de conteneurs (Docker Hub, GHCR) par étiquette, discussions GitHub.
+- Ensuite : version installée d'une image lue depuis une entité (par exemple
+  Portainer), avec son entité `update` et les notes de la version
+  correspondante.
+- Plus tard : discussions GitHub.
 
 Veille GitHub n'est pas affiliée à GitHub. GitHub est une marque de GitHub, Inc.
 

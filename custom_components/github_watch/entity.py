@@ -21,6 +21,7 @@ MODELS = {
     "issue": "Issue",
     "pull": "Pull request",
     "keyword": "Keyword in release notes",
+    "image": "Container image",
 }
 
 

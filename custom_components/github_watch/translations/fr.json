@@ -250,6 +250,66 @@
           "title": "Suivre une version"
         }
       }
+    },
+    "image": {
+      "abort": {
+        "already_configured": "Cette veille existe déjà.",
+        "reconfigure_successful": "La veille a été modifiée."
+      },
+      "entry_type": "Image de conteneur",
+      "error": {
+        "cannot_connect": "Impossible de joindre le registre ou GitHub. Réessayez plus tard.",
+        "invalid_auth": "GitHub a refusé le jeton.",
+        "invalid_image": "Écrivez une image comme nginx, propriétaire/nom:étiquette ou ghcr.io/propriétaire/nom:étiquette (pas un digest).",
+        "invalid_repository": "Écrivez propriétaire/dépôt, ou collez l'URL du dépôt.",
+        "not_found": "Introuvable (ou privée : seules les images publiques sont prises en charge).",
+        "rate_limited": "Limite de requêtes atteinte jusqu'à {reset}. Réessayez plus tard."
+      },
+      "initiate_flow": {
+        "user": "Suivre une image de conteneur"
+      },
+      "step": {
+        "reconfigure": {
+          "data": {
+            "image": "Image",
+            "instruction": "Consigne",
+            "interval": "Vérifier toutes les",
+            "name": "Nom",
+            "notify": "Notifier",
+            "repository": "Dépôt source"
+          },
+          "data_description": {
+            "image": "Image et étiquette, par exemple ghcr.io/home-assistant/home-assistant:stable ou nginx:latest. Sans étiquette : latest.",
+            "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
+            "interval": "Heures entre deux vérifications. Elles interrogent le registre, pas la limite de requêtes de GitHub.",
+            "name": "Nom de la veille. Vide : l'image.",
+            "notify": "Envoyer une notification quand une nouvelle image est publiée sous cette étiquette.",
+            "repository": "Facultatif. Dépôt GitHub dont les versions correspondent à l'image. Vide : celui que l'image déclare (label org.opencontainers.image.source), s'il existe."
+          },
+          "description": "Suivre l'image publiée sous une étiquette de Docker Hub, de GitHub (ghcr.io) ou d'un autre registre public, et sa version.",
+          "title": "Modifier la veille d'image"
+        },
+        "user": {
+          "data": {
+            "image": "Image",
+            "instruction": "Consigne",
+            "interval": "Vérifier toutes les",
+            "name": "Nom",
+            "notify": "Notifier",
+            "repository": "Dépôt source"
+          },
+          "data_description": {
+            "image": "Image et étiquette, par exemple ghcr.io/home-assistant/home-assistant:stable ou nginx:latest. Sans étiquette : latest.",
+            "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
+            "interval": "Heures entre deux vérifications. Elles interrogent le registre, pas la limite de requêtes de GitHub.",
+            "name": "Nom de la veille. Vide : l'image.",
+            "notify": "Envoyer une notification quand une nouvelle image est publiée sous cette étiquette.",
+            "repository": "Facultatif. Dépôt GitHub dont les versions correspondent à l'image. Vide : celui que l'image déclare (label org.opencontainers.image.source), s'il existe."
+          },
+          "description": "Suivre l'image publiée sous une étiquette de Docker Hub, de GitHub (ghcr.io) ou d'un autre registre public, et sa version.",
+          "title": "Suivre une image de conteneur"
+        }
+      }
     }
   },
   "entity": {
@@ -299,6 +359,44 @@
     "sensor": {
       "comments": {
         "name": "Commentaires"
+      },
+      "image_version": {
+        "name": "Version publiée",
+        "state_attributes": {
+          "image": {
+            "name": "Image"
+          },
+          "digest": {
+            "name": "Digest"
+          },
+          "previous_version": {
+            "name": "Version précédente"
+          },
+          "previous_digest": {
+            "name": "Digest précédent"
+          },
+          "created": {
+            "name": "Créée le"
+          },
+          "revision": {
+            "name": "Révision"
+          },
+          "repository": {
+            "name": "Dépôt"
+          },
+          "url": {
+            "name": "Lien"
+          },
+          "instruction": {
+            "name": "Consigne"
+          },
+          "pending": {
+            "name": "À traiter"
+          },
+          "changed_at": {
+            "name": "Changé le"
+          }
+        }
       },
       "issue_state": {
         "name": "État",
@@ -433,6 +531,9 @@
     "add_watch_invalid_auth": {
       "message": "GitHub a refusé le jeton."
     },
+    "add_watch_invalid_image": {
+      "message": "L'image n'est pas valide : utilisez nom, propriétaire/nom:étiquette ou registre/propriétaire/nom:étiquette."
+    },
     "add_watch_invalid_issue": {
       "message": "Le ticket n'est pas valide : utilisez owner/repo#123 ou son URL."
     },
@@ -449,7 +550,7 @@
       "message": "Indiquez des mots-clés ou une expression régulière."
     },
     "add_watch_not_found": {
-      "message": "GitHub ne trouve pas ce dépôt, ce ticket ou cette pull request."
+      "message": "GitHub ou le registre ne trouve pas ce dépôt, ce ticket, cette pull request ou cette image."
     },
     "add_watch_rate_limited": {
       "message": "Limite de GitHub atteinte : réessayez plus tard."
@@ -526,6 +627,10 @@
           "name": "Sensible à la casse",
           "description": "Chercher en respectant la casse (mot-clé)."
         },
+        "image": {
+          "name": "Image",
+          "description": "Image et étiquette, par exemple ghcr.io/propriétaire/nom:stable (image)."
+        },
         "include_prereleases": {
           "name": "Préversions",
           "description": "Suivre aussi les préversions (version et mot-clé)."
@@ -568,11 +673,11 @@
         },
         "repository": {
           "name": "Dépôt",
-          "description": "owner/repo ou l'URL du dépôt (version et mot-clé)."
+          "description": "propriétaire/dépôt ou l'URL du dépôt (version et mot-clé ; source facultative pour une image)."
         },
         "type": {
           "name": "Type",
-          "description": "Sorte de veille : version, ticket ou pull request, mot-clé dans les notes de version."
+          "description": "Type de veille : version, ticket ou pull request, mot-clé dans les notes de version, image de conteneur."
         }
       }
     },
@@ -610,7 +715,8 @@
       "options": {
         "release": "Version d'un dépôt",
         "issue": "Ticket ou pull request",
-        "keyword": "Mot-clé dans les notes de version"
+        "keyword": "Mot-clé dans les notes de version",
+        "image": "Image de conteneur"
       }
     }
   }

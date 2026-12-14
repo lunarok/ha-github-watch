@@ -12,7 +12,7 @@
  */
 
 export const CARD_TYPE = "github-watch-card";
-export const TYPES = ["release", "issue", "pull", "keyword"];
+export const TYPES = ["release", "issue", "pull", "keyword", "image"];
 
 export const STRINGS = {
   en: {
@@ -25,6 +25,7 @@ export const STRINGS = {
     seen: "Seen",
     to_do: "To do",
     open_github: "Open on GitHub",
+    open_link: "Open",
     found_in: "Found in {tags}",
     previous: "previous: {tag}",
     fixed_in: "Fixed in {tag}",
@@ -38,6 +39,8 @@ export const STRINGS = {
       merged: "Merged",
       keyword_found: "Keyword found",
       keyword_not_found: "Not found",
+      image: "Image",
+      new_image: "New image",
       unavailable: "Unavailable",
     },
     types: {
@@ -45,6 +48,7 @@ export const STRINGS = {
       issue: "Issues",
       pull: "Pull requests",
       keyword: "Keywords in release notes",
+      image: "Container images",
     },
     editor: {
       entry: "GitHub Watch entry (optional)",
@@ -64,6 +68,7 @@ export const STRINGS = {
     seen: "Vu",
     to_do: "À faire",
     open_github: "Ouvrir sur GitHub",
+    open_link: "Ouvrir",
     found_in: "Trouvé dans {tags}",
     previous: "précédente : {tag}",
     fixed_in: "Corrigé dans {tag}",
@@ -77,6 +82,8 @@ export const STRINGS = {
       merged: "Fusionnée",
       keyword_found: "Mot-clé trouvé",
       keyword_not_found: "Absent",
+      image: "Image",
+      new_image: "Nouvelle image",
       unavailable: "Indisponible",
     },
     types: {
@@ -84,6 +91,7 @@ export const STRINGS = {
       issue: "Tickets",
       pull: "Pull requests",
       keyword: "Mots-clés dans les notes de version",
+      image: "Images de conteneurs",
     },
     editor: {
       entry: "Entrée Veille GitHub (facultatif)",
@@ -100,6 +108,7 @@ const ICONS = {
   issue: "mdi:record-circle-outline",
   pull: "mdi:source-pull",
   keyword: "mdi:text-search",
+  image: "mdi:docker",
 };
 
 /** Strings in the language of the user (English by default). */
@@ -209,9 +218,9 @@ function details(watch, t) {
     parts.push(`${watch.repository}#${watch.number}`);
     if (watch.title) parts.push(watch.title);
   } else {
-    parts.push(watch.repository);
+    parts.push(watch.type === "image" ? watch.image : watch.repository);
     if (watch.tag) parts.push(watch.tag);
-    if (watch.type === "release" && watch.pending && watch.previous_tag) {
+    if ((watch.type === "release" || watch.type === "image") && watch.pending && watch.previous_tag) {
       parts.push(format(t.previous, { tag: watch.previous_tag }));
     }
   }
@@ -226,9 +235,10 @@ function renderWatch(watch, t, language) {
   const badge = label
     ? `<span class="badge ${escapeHtml(status)}">${escapeHtml(label)}</span>`
     : "";
+  const open = url && !url.startsWith("https://github.com/") ? t.open_link : t.open_github;
   const link = url
     ? `<a class="link" href="${escapeHtml(url)}" target="_blank" rel="noreferrer noopener"
-         title="${escapeHtml(t.open_github)}" aria-label="${escapeHtml(t.open_github)}"><ha-icon icon="mdi:open-in-new"></ha-icon></a>`
+         title="${escapeHtml(open)}" aria-label="${escapeHtml(open)}"><ha-icon icon="mdi:open-in-new"></ha-icon></a>`
     : "";
   let extra = "";
   if (watch.fix && watch.fix.pull) {
@@ -308,9 +318,10 @@ export const STYLE = `
     color: #fff; background: var(--disabled-color, #9e9e9e); white-space: nowrap; }
   .badge.open { background: var(--success-color, #2e7d32); }
   .badge.closed_completed, .badge.merged { background: #8250df; }
-  .badge.closed_not_planned, .badge.keyword_not_found, .badge.release, .badge.unavailable {
+  .badge.closed_not_planned, .badge.keyword_not_found, .badge.release, .badge.image,
+  .badge.unavailable {
     background: var(--disabled-color, #9e9e9e); }
-  .badge.new_release { background: var(--info-color, #0969da); }
+  .badge.new_release, .badge.new_image { background: var(--info-color, #0969da); }
   .badge.keyword_found { background: var(--warning-color, #e36209); }
   .excerpt { margin-top: 6px; padding: 6px 8px; border-radius: 6px; font-size: 0.875em;
     background: var(--secondary-background-color); color: var(--primary-text-color);

@@ -3,8 +3,8 @@
 - The main entry holds the optional token and the notification (an action of
   the user, run with the variables ``title``, ``message`` and ``url``, and/or
   ``notify`` entities).
-- Each watch is a subentry: "Release of a repository", "Issue or pull request"
-  and "Keyword in release notes".
+- Each watch is a subentry: "Release of a repository", "Issue or pull request",
+  "Keyword in release notes" and "Container image".
 """
 
 from __future__ import annotations
@@ -46,6 +46,7 @@ from .api import (
 )
 from .const import (
     CONF_CASE_SENSITIVE,
+    CONF_IMAGE,
     CONF_INSTALLED_ENTITY,
     CONF_INSTALLED_VERSION,
     CONF_INSTRUCTION,
@@ -69,12 +70,14 @@ from .const import (
     MAX_INTERVAL,
     MIN_INTERVAL,
     NAME,
+    SUBENTRY_IMAGE,
     SUBENTRY_ISSUE,
     SUBENTRY_KEYWORD,
     SUBENTRY_RELEASE,
 )
 from .matcher import InvalidPatternError, build_pattern, search
-from .parse import parse_issue, parse_repository
+from .parse import parse_image, parse_issue, parse_repository
+from .registry import RegistryClient
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -221,11 +224,12 @@ class GitHubWatchConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Return the three kinds of watch."""
+        """Return the four kinds of watch."""
         return {
             SUBENTRY_RELEASE: ReleaseWatchFlow,
             SUBENTRY_ISSUE: IssueWatchFlow,
             SUBENTRY_KEYWORD: KeywordWatchFlow,
+            SUBENTRY_IMAGE: ImageWatchFlow,
         }
 
 
@@ -243,7 +247,7 @@ class GitHubWatchOptionsFlow(OptionsFlow):
 
 
 class _WatchFlow(ConfigSubentryFlow):
-    """Common steps of the three kinds of watch."""
+    """Common steps of the kinds of watch."""
 
     watch_type: str
 
@@ -256,6 +260,12 @@ class _WatchFlow(ConfigSubentryFlow):
         if (data := getattr(entry, "runtime_data", None)) is not None:
             return data.client
         return GitHubClient(async_get_clientsession(self.hass), entry.data.get(CONF_TOKEN))
+
+    def _registry(self) -> RegistryClient:
+        entry = self._get_entry()
+        if (data := getattr(entry, "runtime_data", None)) is not None:
+            return data.registry
+        return RegistryClient(async_get_clientsession(self.hass))
 
     def _common_schema(self, values: Mapping[str, Any]) -> dict[Any, Any]:
         return {
@@ -553,3 +563,52 @@ class KeywordWatchFlow(_WatchFlow):
         searched = regex or ", ".join(keywords)
         title = f"{repository}: {searched[:40]}"
         return data, title, f"{SUBENTRY_KEYWORD}:{repository.lower()}:{pattern.pattern}"
+
+
+class ImageWatchFlow(_WatchFlow):
+    """Watch the image published under a tag of a container registry."""
+
+    watch_type = SUBENTRY_IMAGE
+
+    @override
+    def _schema(self, values: Mapping[str, Any]) -> vol.Schema:
+        return vol.Schema(
+            {
+                vol.Required(CONF_IMAGE, description=_suggested(values, CONF_IMAGE)): (
+                    TextSelector()
+                ),
+                vol.Optional(CONF_REPOSITORY, description=_suggested(values, CONF_REPOSITORY)): (
+                    TextSelector()
+                ),
+                **self._common_schema(values),
+            }
+        )
+
+    @override
+    async def _async_validate(
+        self, user_input: dict[str, Any], errors: dict[str, str]
+    ) -> tuple[dict[str, Any], str, str] | None:
+        image = parse_image(user_input[CONF_IMAGE])
+        if image is None:
+            errors[CONF_IMAGE] = "invalid_image"
+            return None
+        repository = ""
+        if text := (user_input.get(CONF_REPOSITORY) or "").strip():
+            if (parsed := parse_repository(text)) is None:
+                errors[CONF_REPOSITORY] = "invalid_repository"
+                return None
+            repo = await self._async_api(
+                self._client().get_repository(parsed, reserve=0), errors, CONF_REPOSITORY
+            )
+            if repo is None:
+                return None
+            repository = repo.get("full_name") or parsed
+        # The tag must exist (a HEAD request: free on Docker Hub).
+        if await self._async_api(self._registry().get_digest(image), errors, CONF_IMAGE) is None:
+            return None
+        data = {
+            CONF_IMAGE: str(image),
+            CONF_REPOSITORY: repository,
+            **self._common_data(user_input),
+        }
+        return data, str(image), f"{SUBENTRY_IMAGE}:{image.registry}/{image.repository}:{image.tag}"

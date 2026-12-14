@@ -27,12 +27,17 @@ add_watch:
             - release
             - issue
             - keyword
+            - image
     repository:
       example: octo-org/example
       selector:
         text:
     issue:
       example: octo-org/example#7
+      selector:
+        text:
+    image:
+      example: ghcr.io/octo-org/example:stable
       selector:
         text:
     keywords:

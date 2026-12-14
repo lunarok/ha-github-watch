@@ -34,6 +34,8 @@ whole repositories of your account.
   watch or read release notes from a script.
 - Notification through any action of yours (script, Telegram…) with the
   variables `title`, `message` and `url`, or through `notify` entities.
+- Container images (Docker Hub, GHCR, any public registry) by tag: a new
+  image and its version, without using the GitHub rate limit.
 - English and French.
 
 ## Installation
@@ -46,7 +48,9 @@ entities, the events and examples.
 
 ## Roadmap
 
-- Later: container images (Docker Hub, GHCR) by tag, GitHub discussions.
+- Next: installed version of an image read from an entity (for example
+  Portainer), with its `update` entity and the matching release notes.
+- Later: GitHub discussions.
 
 GitHub Watch is not affiliated with GitHub. GitHub is a trademark of GitHub, Inc.
 

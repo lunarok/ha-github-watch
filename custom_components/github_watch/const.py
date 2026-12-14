@@ -20,7 +20,10 @@ CONF_NOTIFY_ENTITIES: Final = "notify_entities"
 SUBENTRY_RELEASE: Final = "release"
 SUBENTRY_ISSUE: Final = "issue"
 SUBENTRY_KEYWORD: Final = "keyword"
-SUBENTRY_TYPES: Final = (SUBENTRY_RELEASE, SUBENTRY_ISSUE, SUBENTRY_KEYWORD)
+SUBENTRY_IMAGE: Final = "image"
+SUBENTRY_TYPES: Final = (SUBENTRY_RELEASE, SUBENTRY_ISSUE, SUBENTRY_KEYWORD, SUBENTRY_IMAGE)
+# Watches that read the GitHub API (an image watch reads a container registry).
+GITHUB_TYPES: Final = (SUBENTRY_RELEASE, SUBENTRY_ISSUE, SUBENTRY_KEYWORD)
 
 CONF_NAME: Final = "name"
 CONF_REPOSITORY: Final = "repository"
@@ -37,12 +40,14 @@ CONF_CASE_SENSITIVE: Final = "case_sensitive"
 CONF_TEST_TEXT: Final = "test_text"
 CONF_INSTALLED_VERSION: Final = "installed_version"
 CONF_INSTALLED_ENTITY: Final = "installed_entity"
+CONF_IMAGE: Final = "image"
 
 # Default intervals, in hours.
 DEFAULT_INTERVAL: Final = {
     SUBENTRY_RELEASE: 12.0,
     SUBENTRY_ISSUE: 6.0,
     SUBENTRY_KEYWORD: 12.0,
+    SUBENTRY_IMAGE: 6.0,
 }
 MIN_INTERVAL: Final = 0.25
 MAX_INTERVAL: Final = 168.0
@@ -56,6 +61,7 @@ EVENT_ISSUE_CLOSED: Final = f"{DOMAIN}_issue_closed"
 EVENT_ISSUE_REOPENED: Final = f"{DOMAIN}_issue_reopened"
 EVENT_KEYWORD_FOUND: Final = f"{DOMAIN}_keyword_found"
 EVENT_FIX_RELEASED: Final = f"{DOMAIN}_fix_released"
+EVENT_NEW_IMAGE: Final = f"{DOMAIN}_new_image"
 
 # Dispatcher signal sent when the state of a watch changes (for the cards).
 SIGNAL_WATCHES_UPDATED: Final = f"{DOMAIN}_watches_updated"
