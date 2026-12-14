@@ -7,6 +7,38 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.2.2 (2026-12-14)
+
+### English
+
+#### New
+
+- A release watch can know the version you run: typed (**Installed version**) or read from an entity (**Entity of the installed version**: its state, or the installed version of an `update` entity). The watch then has an **Update** entity, listed by the "Updates" card of Home Assistant when a newer release is out. A leading `v` is ignored when versions are compared.
+- `github_watch.add_watch` accepts `installed_version` and `installed_entity`.
+
+#### Fixes
+
+- None
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- Une veille de version peut connaître la version que vous utilisez : saisie (**Version installée**) ou lue dans une entité (**Entité de la version installée** : son état, ou la version installée d'une entité `update`). La veille a alors une entité **Mise à jour**, listée par la carte « Mises à jour » de Home Assistant quand une version plus récente est sortie. Un `v` initial est ignoré pour comparer les versions.
+- `github_watch.add_watch` accepte `installed_version` et `installed_entity`.
+
+#### Corrections
+
+- Aucune
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.2.1 (2026-12-14)
 
 ### English
