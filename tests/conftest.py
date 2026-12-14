@@ -9,6 +9,7 @@ from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.github_watch.const import (
     CONF_NOTIFY_ACTION,
@@ -18,7 +19,7 @@ from custom_components.github_watch.const import (
     DOMAIN,
 )
 
-from .const import REPOSITORY
+from .const import ANONYMOUS_RATE_LIMIT, RATE_LIMIT_URL, REPOSITORY
 
 
 @pytest.fixture(autouse=True)
@@ -130,7 +131,7 @@ NOTIFY_ACTION = [
 
 @pytest.fixture
 def make_entry(
-    hass: HomeAssistant,
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> Callable[..., Awaitable[MockConfigEntry]]:
     """Add an entry with watches and set it up."""
 
@@ -150,6 +151,9 @@ def make_entry(
             subentries_data=list(watches),
         )
         entry.add_to_hass(hass)
+        if token is None:
+            # Without a token, the setup reads the rate limit.
+            aioclient_mock.get(RATE_LIMIT_URL, json=ANONYMOUS_RATE_LIMIT)
         if setup:
             assert await hass.config_entries.async_setup(entry.entry_id)
             await hass.async_block_till_done()

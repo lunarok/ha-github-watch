@@ -29,7 +29,7 @@ from custom_components.github_watch.const import (
 )
 
 from .conftest import issue, release, watch
-from .const import RATE_LIMIT, RATE_LIMIT_URL, REPO_URL
+from .const import ANONYMOUS_RATE_LIMIT, RATE_LIMIT, RATE_LIMIT_URL, REPO_URL
 
 RELEASES_URL = f"{REPO_URL}/releases?per_page=20"
 ISSUE_URL = f"{REPO_URL}/issues/7"
@@ -55,6 +55,8 @@ async def _refresh(hass: HomeAssistant, entry: MockConfigEntry, index: int = 0) 
 def _set(aioclient_mock: AiohttpClientMocker, url: str, **kwargs: Any) -> None:
     aioclient_mock.clear_requests()
     aioclient_mock.get(url, **kwargs)
+    # Read by the setup when the entry is reloaded.
+    aioclient_mock.get(RATE_LIMIT_URL, json=ANONYMOUS_RATE_LIMIT)
 
 
 # ---------------------------------------------------------------------------
@@ -242,6 +244,37 @@ async def test_connection_error_then_rate_limit(
     async_fire_time_changed(hass, dt_util.utcnow() + dt_util.dt.timedelta(minutes=2))
     await hass.async_block_till_done()
     assert hass.states.get(remaining).state == "0"
+
+
+async def test_rate_limit_known_after_restart(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, make_entry: MakeEntry
+) -> None:
+    aioclient_mock.get(RELEASES_URL, json=[release("v1.0")])
+    entry = await make_entry(watch("release"))
+    remaining = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_rate_limit_remaining"
+    )
+
+    # Restart: the watch is restored without a request, the rate limit is
+    # still read (``/rate_limit`` does not count in it).
+    _set(aioclient_mock, RELEASES_URL, json=[release("v1.0")])
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert [str(call[1]) for call in aioclient_mock.mock_calls] == [RATE_LIMIT_URL]
+    state = hass.states.get(remaining)
+    assert state.state == "52"
+    assert state.attributes["limit"] == 60
+
+
+async def test_rate_limit_unreadable_at_start(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, make_entry: MakeEntry
+) -> None:
+    aioclient_mock.get(RATE_LIMIT_URL, status=502)
+    aioclient_mock.get(RELEASES_URL, json=[release("v1.0")])
+    entry = await make_entry(watch("release"))
+    # Without a token, GitHub being down for /rate_limit does not block the setup.
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get(_entity_id(hass, entry, "latest_release")).state == "v1.0"
 
 
 async def test_rate_limit_before_first_check(
