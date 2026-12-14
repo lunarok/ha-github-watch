@@ -28,6 +28,8 @@ from .api import (
 )
 from .const import (
     CONF_CASE_SENSITIVE,
+    CONF_INSTALLED_ENTITY,
+    CONF_INSTALLED_VERSION,
     CONF_INSTRUCTION,
     CONF_INTERVAL,
     CONF_ISSUE,
@@ -70,6 +72,8 @@ ADD_WATCH_SCHEMA = vol.Schema(
         vol.Optional(CONF_NAME): cv.string,
         vol.Optional(CONF_INSTRUCTION): cv.string,
         vol.Optional(CONF_NOTIFY): cv.boolean,
+        vol.Optional(CONF_INSTALLED_VERSION): cv.string,
+        vol.Optional(CONF_INSTALLED_ENTITY): cv.entity_id,
         vol.Optional(CONF_INTERVAL): vol.All(
             vol.Coerce(float), vol.Range(min=MIN_INTERVAL, max=MAX_INTERVAL)
         ),
@@ -86,7 +90,12 @@ RELEASE_NOTES_SCHEMA = vol.Schema(
 
 # Fields of the form of each kind of watch, besides the common ones.
 WATCH_FIELDS = {
-    SUBENTRY_RELEASE: (CONF_REPOSITORY, CONF_PRERELEASES),
+    SUBENTRY_RELEASE: (
+        CONF_REPOSITORY,
+        CONF_PRERELEASES,
+        CONF_INSTALLED_VERSION,
+        CONF_INSTALLED_ENTITY,
+    ),
     SUBENTRY_ISSUE: (CONF_ISSUE,),
     SUBENTRY_KEYWORD: (
         CONF_REPOSITORY,

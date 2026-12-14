@@ -191,6 +191,7 @@
       "entry_type": "Version",
       "error": {
         "cannot_connect": "Impossible de joindre GitHub. Réessayez plus tard.",
+        "installed_twice": "Indiquez la version installée ou son entité, pas les deux.",
         "invalid_auth": "GitHub a refusé le jeton.",
         "invalid_repository": "Écrivez propriétaire/dépôt, ou collez l'URL du dépôt.",
         "not_found": "Introuvable sur GitHub (ou privé).",
@@ -203,6 +204,8 @@
         "reconfigure": {
           "data": {
             "include_prereleases": "Inclure les préversions",
+            "installed_entity": "Entité de la version installée",
+            "installed_version": "Version installée",
             "instruction": "Consigne",
             "interval": "Vérifier toutes les",
             "name": "Nom",
@@ -211,6 +214,8 @@
           },
           "data_description": {
             "include_prereleases": "Suivre aussi les préversions (bêta, release candidates).",
+            "installed_entity": "Facultatif, à la place de la version installée : une entité dont l'état est la version utilisée (ou une entité de mise à jour).",
+            "installed_version": "Facultatif. La version que vous utilisez, par exemple 1.0. Une entité Mise à jour la compare alors à la dernière version.",
             "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
             "interval": "Heures entre deux vérifications. Sans jeton, GitHub autorise 60 requêtes par heure pour toutes les veilles.",
             "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
@@ -223,6 +228,8 @@
         "user": {
           "data": {
             "include_prereleases": "Inclure les préversions",
+            "installed_entity": "Entité de la version installée",
+            "installed_version": "Version installée",
             "instruction": "Consigne",
             "interval": "Vérifier toutes les",
             "name": "Nom",
@@ -231,6 +238,8 @@
           },
           "data_description": {
             "include_prereleases": "Suivre aussi les préversions (bêta, release candidates).",
+            "installed_entity": "Facultatif, à la place de la version installée : une entité dont l'état est la version utilisée (ou une entité de mise à jour).",
+            "installed_version": "Facultatif. La version que vous utilisez, par exemple 1.0. Une entité Mise à jour la compare alors à la dernière version.",
             "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
             "interval": "Heures entre deux vérifications. Sans jeton, GitHub autorise 60 requêtes par heure pour toutes les veilles.",
             "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
@@ -390,6 +399,19 @@
           }
         }
       }
+    },
+    "update": {
+      "release_update": {
+        "name": "Mise à jour",
+        "state_attributes": {
+          "installed_from": {
+            "name": "Version installée lue dans"
+          },
+          "repository": {
+            "name": "Dépôt"
+          }
+        }
+      }
     }
   },
   "exceptions": {
@@ -501,6 +523,14 @@
         "include_prereleases": {
           "name": "Préversions",
           "description": "Suivre aussi les préversions (version et mot-clé)."
+        },
+        "installed_entity": {
+          "name": "Entité de la version installée",
+          "description": "Entité dont l'état est la version utilisée (version)."
+        },
+        "installed_version": {
+          "name": "Version installée",
+          "description": "La version utilisée, pour une entité Mise à jour (version)."
         },
         "instruction": {
           "name": "Consigne",

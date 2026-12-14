@@ -46,6 +46,8 @@ from .api import (
 )
 from .const import (
     CONF_CASE_SENSITIVE,
+    CONF_INSTALLED_ENTITY,
+    CONF_INSTALLED_VERSION,
     CONF_INSTRUCTION,
     CONF_INTERVAL,
     CONF_IS_PULL,
@@ -388,6 +390,12 @@ class ReleaseWatchFlow(_WatchFlow):
                     CONF_PRERELEASES, default=bool(values.get(CONF_PRERELEASES, False))
                 ): BooleanSelector(),
                 **self._common_schema(values),
+                vol.Optional(
+                    CONF_INSTALLED_VERSION, description=_suggested(values, CONF_INSTALLED_VERSION)
+                ): TextSelector(),
+                vol.Optional(
+                    CONF_INSTALLED_ENTITY, description=_suggested(values, CONF_INSTALLED_ENTITY)
+                ): EntitySelector(),
             }
         )
 
@@ -395,6 +403,11 @@ class ReleaseWatchFlow(_WatchFlow):
     async def _async_validate(
         self, user_input: dict[str, Any], errors: dict[str, str]
     ) -> tuple[dict[str, Any], str, str] | None:
+        installed_version = (user_input.get(CONF_INSTALLED_VERSION) or "").strip()
+        installed_entity = user_input.get(CONF_INSTALLED_ENTITY) or ""
+        if installed_version and installed_entity:
+            errors[CONF_INSTALLED_ENTITY] = "installed_twice"
+            return None
         repository = parse_repository(user_input[CONF_REPOSITORY])
         if repository is None:
             errors[CONF_REPOSITORY] = "invalid_repository"
@@ -409,6 +422,8 @@ class ReleaseWatchFlow(_WatchFlow):
             CONF_REPOSITORY: repository,
             CONF_PRERELEASES: bool(user_input.get(CONF_PRERELEASES)),
             **self._common_data(user_input),
+            CONF_INSTALLED_VERSION: installed_version,
+            CONF_INSTALLED_ENTITY: installed_entity,
         }
         return data, repository, f"{SUBENTRY_RELEASE}:{repository.lower()}"
 

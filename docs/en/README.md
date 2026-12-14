@@ -67,6 +67,10 @@ Fields of every watch:
 |---|---|
 | Repository | `owner/repository`, or the URL of the repository. |
 | Include pre-releases | Also follow pre-releases (beta, release candidates). |
+| Installed version | Optional. The version you run, for example `1.0`. The watch then has an **Update** entity, listed by the "Updates" card of Home Assistant when a newer release is out. |
+| Entity of the installed version | Optional, instead of the installed version: an entity whose state is the version you run, or an `update` entity (its installed version is read). |
+
+A leading `v` is ignored when versions are compared (`v1.2` is `1.2`).
 
 ### Issue or pull request
 
@@ -99,6 +103,7 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 |---|---|---|---|
 | Release | `sensor` Latest release | tag | release name, link, published at, pre-release, previous version, repository, instruction, to do, changed at |
 | Issue / PR | `sensor` State | `open`, `closed_completed`, `closed_not_planned`, `merged` | title, link, reason, closed at, comments, labels, repository, number, instruction, to do, changed at |
+| Release, with an installed version | `update` Update | on when the latest release is newer than the installed version | installed and latest version, release link, repository |
 | Issue / PR | `sensor` Comments | number of comments | |
 | Keyword | `binary_sensor` Keyword found | on when the keyword is in the releases of the last change | version, excerpt (200 characters), link, found in, latest release, keywords or expression, instruction, to do, changed at |
 | Every watch | `sensor` Last check (diagnostic) | time | |
@@ -212,6 +217,7 @@ of the integration page (the repository or the issue must exist). It returns
 | `keywords` / `regex` | keyword | Keywords, or a regular expression. |
 | `case_sensitive` | keyword | Default `false`. |
 | `include_prereleases` | release, keyword | Default `false`. |
+| `installed_version` / `installed_entity` | release | Installed version, or its entity (see above). |
 | `name`, `instruction`, `notify`, `interval` | all | As in the form. |
 
 ```yaml
