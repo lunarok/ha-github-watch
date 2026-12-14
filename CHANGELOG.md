@@ -7,6 +7,42 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.4.0 (2026-12-14)
+
+### English
+
+#### New
+
+- New kind of watch **Container image**: follows the image published under a tag of Docker Hub, GitHub (`ghcr.io`) or any other public registry, for example `ghcr.io/octo-org/example:stable` or `nginx`.
+- Each check is a single `HEAD` request on the manifest: free on Docker Hub, and the GitHub rate limit is not used. Image watches do not count in the "token needed" repair.
+- When a new image is published, the watch reads its version (label `org.opencontainers.image.version`, or on Docker Hub the most precise tag with the same digest) and its GitHub repository (label `org.opencontainers.image.source`, or the **Source repository** of the watch). Without a version, the short digest is shown.
+- Sensor **Published version**, event `github_watch_new_image`, notification with the instruction, "New image" badge in the card, `image` type in `github_watch.add_watch`.
+
+#### Fixes
+
+- None
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- Nouveau type de veille **Image de conteneur** : suit l'image publiée sous une étiquette de Docker Hub, de GitHub (`ghcr.io`) ou de tout autre registre public, par exemple `ghcr.io/octo-org/example:stable` ou `nginx`.
+- Chaque vérification est une seule requête `HEAD` sur le manifeste : gratuite sur Docker Hub, et la limite de GitHub n'est pas utilisée. Les veilles d'image ne comptent pas dans la réparation « jeton nécessaire ».
+- Quand une nouvelle image est publiée, la veille lit sa version (label `org.opencontainers.image.version`, ou sur Docker Hub l'étiquette la plus précise de même digest) et son dépôt GitHub (label `org.opencontainers.image.source`, ou le **Dépôt source** de la veille). Sans version, le digest court est affiché.
+- Capteur **Version publiée**, événement `github_watch_new_image`, notification avec la consigne, badge « Nouvelle image » dans la carte, type `image` dans `github_watch.add_watch`.
+
+#### Corrections
+
+- Aucune
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.3.0 (2026-12-14)
 
 ### English
