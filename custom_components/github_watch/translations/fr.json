@@ -16,7 +16,7 @@
           "token": "Jeton"
         },
         "data_description": {
-          "token": "Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule sur les dépôts publics, fait passer la limite de 60 à 5 000 requêtes par heure. Laissez vide pour utiliser GitHub sans compte."
+          "token": "Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule sur les dépôts publics, fait passer la limite de 60 à 5 000 requêtes par heure. Laissez vide pour utiliser GitHub sans compte. [Comment en créer un]({token_url})"
         },
         "description": "Saisissez un nouveau jeton, ou laissez vide pour utiliser GitHub sans compte.",
         "title": "GitHub a refusé le jeton"
@@ -26,7 +26,7 @@
           "token": "Jeton"
         },
         "data_description": {
-          "token": "Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule sur les dépôts publics, fait passer la limite de 60 à 5 000 requêtes par heure. Laissez vide pour utiliser GitHub sans compte."
+          "token": "Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule sur les dépôts publics, fait passer la limite de 60 à 5 000 requêtes par heure. Laissez vide pour utiliser GitHub sans compte. [Comment en créer un]({token_url})"
         },
         "description": "Saisissez un nouveau jeton, ou laissez vide pour utiliser GitHub sans compte.",
         "title": "Changer le jeton"
@@ -42,9 +42,9 @@
           "notify_action": "Actions lancées à chaque notification, avec les variables title, message et url (par exemple un script qui envoie un message Telegram).",
           "notify_enabled": "Active ou coupe toutes les notifications. Les événements sont toujours émis.",
           "notify_entities": "Entités notify qui reçoivent le message (notify.send_message).",
-          "token": "Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule sur les dépôts publics, fait passer la limite de 60 à 5 000 requêtes par heure. Laissez vide pour utiliser GitHub sans compte."
+          "token": "Facultatif. Un jeton d'accès personnel « fine-grained », en lecture seule sur les dépôts publics, fait passer la limite de 60 à 5 000 requêtes par heure. Laissez vide pour utiliser GitHub sans compte. [Comment en créer un]({token_url})"
         },
-        "description": "Suivez des versions, des tickets, des pull requests et des mots-clés dans les notes de version. Ajoutez ensuite les veilles depuis la page de l'intégration.",
+        "description": "Suivez des versions, des tickets, des pull requests et des mots-clés dans les notes de version. Ajoutez ensuite les veilles depuis la page de l'intégration. [Documentation]({docs_url})",
         "title": "Veille GitHub"
       }
     }
@@ -146,7 +146,7 @@
             "keywords": "N'importe lequel de ces mots ou expressions.",
             "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
             "notify": "Envoyer une notification quand cette veille change.",
-            "regex": "Expression régulière Python. Elle remplace les mots-clés si elle est donnée.",
+            "regex": "Expression régulière Python. Elle remplace les mots-clés si elle est donnée. [Exemple]({regex_url})",
             "repository": "propriétaire/dépôt, ou l'URL du dépôt.",
             "test_text": "Collez un texte pour tester les mots-clés ou l'expression : le résultat s'affiche et rien n'est enregistré."
           },
@@ -174,7 +174,7 @@
             "keywords": "N'importe lequel de ces mots ou expressions.",
             "name": "Nom de la veille. Vide : le dépôt ou le ticket.",
             "notify": "Envoyer une notification quand cette veille change.",
-            "regex": "Expression régulière Python. Elle remplace les mots-clés si elle est donnée.",
+            "regex": "Expression régulière Python. Elle remplace les mots-clés si elle est donnée. [Exemple]({regex_url})",
             "repository": "propriétaire/dépôt, ou l'URL du dépôt.",
             "test_text": "Collez un texte pour tester les mots-clés ou l'expression : le résultat s'affiche et rien n'est enregistré."
           },
