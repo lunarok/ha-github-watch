@@ -7,6 +7,42 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.4.1 (2026-12-14)
+
+### English
+
+#### New
+
+- An image watch can name the **entity of the installed image**: the update entity of the Portainer integration (its installed version is a short digest), or a sensor whose state is the version.
+- The watch keeps the versions of the last 20 digests it saw, so the installed digest is shown as the version it was published as, in a new **Image update** entity listed by the "Updates" card. A digest it never saw stays a digest; a different digest is an update.
+- **Release notes** of that entity: the notes of the GitHub release of the published version (tag `1.2.0` or `v1.2.0`).
+- The card shows the installed version while an update is available.
+
+#### Fixes
+
+- None
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- Une veille d'image peut indiquer l'**entité de l'image installée** : l'entité de mise à jour de l'intégration Portainer (sa version installée est un digest court), ou un capteur dont l'état est la version.
+- La veille garde les versions des 20 derniers digests vus : le digest installé est donc affiché comme la version sous laquelle il a été publié, dans une nouvelle entité **Mise à jour de l'image** listée par la carte « Mises à jour ». Un digest jamais vu reste un digest ; un digest différent est une mise à jour.
+- **Notes de version** de cette entité : les notes de la version GitHub correspondant à la version publiée (étiquette `1.2.0` ou `v1.2.0`).
+- La carte affiche la version installée tant qu'une mise à jour est disponible.
+
+#### Corrections
+
+- Aucune
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.4.0 (2026-12-14)
 
 ### English
