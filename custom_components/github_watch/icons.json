@@ -33,6 +33,9 @@
     }
   },
   "services": {
+    "acknowledge": {
+      "service": "mdi:check-all"
+    },
     "refresh": {
       "service": "mdi:refresh"
     }

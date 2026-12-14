@@ -62,4 +62,6 @@ class KeywordFoundSensor(WatchEntity, BinarySensorEntity):
             "regex": config.get(CONF_REGEX) or None,
             "case_sensitive": bool(config.get(CONF_CASE_SENSITIVE)),
             "instruction": config.get(CONF_INSTRUCTION) or None,
+            "pending": bool(self.state_data.get("pending")),
+            "changed_at": self.state_data.get("changed_at"),
         }

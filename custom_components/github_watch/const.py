@@ -54,6 +54,9 @@ EVENT_ISSUE_CLOSED: Final = f"{DOMAIN}_issue_closed"
 EVENT_ISSUE_REOPENED: Final = f"{DOMAIN}_issue_reopened"
 EVENT_KEYWORD_FOUND: Final = f"{DOMAIN}_keyword_found"
 
+# Dispatcher signal sent when the state of a watch changes (for the cards).
+SIGNAL_WATCHES_UPDATED: Final = f"{DOMAIN}_watches_updated"
+
 # States of an issue or pull request.
 ISSUE_OPEN: Final = "open"
 ISSUE_CLOSED_COMPLETED: Final = "closed_completed"

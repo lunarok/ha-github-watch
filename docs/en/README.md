@@ -97,12 +97,18 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 
 | Watch | Entity | State | Attributes |
 |---|---|---|---|
-| Release | `sensor` Latest release | tag | release name, link, published at, pre-release, previous version, repository, instruction |
-| Issue / PR | `sensor` State | `open`, `closed_completed`, `closed_not_planned`, `merged` | title, link, reason, closed at, comments, labels, repository, number, instruction |
+| Release | `sensor` Latest release | tag | release name, link, published at, pre-release, previous version, repository, instruction, to do, changed at |
+| Issue / PR | `sensor` State | `open`, `closed_completed`, `closed_not_planned`, `merged` | title, link, reason, closed at, comments, labels, repository, number, instruction, to do, changed at |
 | Issue / PR | `sensor` Comments | number of comments | |
-| Keyword | `binary_sensor` Keyword found | on when the keyword is in the releases of the last change | version, excerpt (200 characters), link, found in, latest release, keywords or expression, instruction |
+| Keyword | `binary_sensor` Keyword found | on when the keyword is in the releases of the last change | version, excerpt (200 characters), link, found in, latest release, keywords or expression, instruction, to do, changed at |
 | Every watch | `sensor` Last check (diagnostic) | time | |
 | GitHub Watch | `sensor` GitHub requests left (diagnostic) | requests left | limit, reset, token, requests sent, not modified |
+
+**To do** (`pending`) is `true` after a change that asks for an action (new
+release, issue closed or merged, keyword found), until it is acknowledged with
+the **Seen** button of the card or the `github_watch.acknowledge` action. It
+is kept across restarts. **Changed at** (`changed_at`) is the time of that
+change. An issue that is reopened is no longer "to do".
 
 ## Notifications
 
@@ -176,6 +182,18 @@ Checks watches now. Without an entity, every watch is checked.
 
 ```yaml
 action: github_watch.refresh
+data:
+  entity_id: sensor.octo_org_example_latest_release
+```
+
+### `github_watch.acknowledge`
+
+Marks the last change of watches as seen, like the **Seen** button of the
+card: they are no longer "to do". Without an entity, every watch is
+acknowledged. Any entity of a watch selects it.
+
+```yaml
+action: github_watch.acknowledge
 data:
   entity_id: sensor.octo_org_example_latest_release
 ```

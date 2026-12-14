@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 
 from .api import GitHubAuthError, GitHubClient, GitHubError, GitHubRateLimitError
@@ -19,12 +20,14 @@ from .const import (
     ANONYMOUS_LIMIT,
     CONF_TOKEN,
     DOMAIN,
+    SIGNAL_WATCHES_UPDATED,
     SUBENTRY_TYPES,
 )
 from .coordinator import WatchCoordinator
 from .notifier import Notifier
 from .services import async_setup_services
 from .store import WatchStore
+from .websocket import async_setup_websocket
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,6 +54,7 @@ type GitHubWatchConfigEntry = ConfigEntry[GitHubWatchData]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the actions of the integration."""
     async_setup_services(hass)
+    async_setup_websocket(hass)
     return True
 
 
@@ -101,6 +105,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GitHubWatchConfigEntry) 
     _async_check_budget(hass, data)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    async_dispatcher_send(hass, SIGNAL_WATCHES_UPDATED)
     return True
 
 
@@ -139,6 +144,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: GitHubWatchConfigEntry)
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         await entry.runtime_data.store.async_save_now()
+        async_dispatcher_send(hass, SIGNAL_WATCHES_UPDATED)
     return unloaded
 
 
