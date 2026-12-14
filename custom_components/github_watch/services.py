@@ -28,6 +28,7 @@ from .api import (
 )
 from .const import (
     CONF_CASE_SENSITIVE,
+    CONF_IMAGE,
     CONF_INSTALLED_ENTITY,
     CONF_INSTALLED_VERSION,
     CONF_INSTRUCTION,
@@ -42,6 +43,7 @@ from .const import (
     DOMAIN,
     MAX_INTERVAL,
     MIN_INTERVAL,
+    SUBENTRY_IMAGE,
     SUBENTRY_ISSUE,
     SUBENTRY_KEYWORD,
     SUBENTRY_RELEASE,
@@ -65,6 +67,7 @@ ADD_WATCH_SCHEMA = vol.Schema(
         vol.Required(ATTR_TYPE): vol.In(SUBENTRY_TYPES),
         vol.Optional(CONF_REPOSITORY): cv.string,
         vol.Optional(CONF_ISSUE): cv.string,
+        vol.Optional(CONF_IMAGE): cv.string,
         vol.Optional(CONF_KEYWORDS): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional(CONF_REGEX): cv.string,
         vol.Optional(CONF_CASE_SENSITIVE): cv.boolean,
@@ -104,12 +107,14 @@ WATCH_FIELDS = {
         CONF_CASE_SENSITIVE,
         CONF_PRERELEASES,
     ),
+    SUBENTRY_IMAGE: (CONF_IMAGE, CONF_REPOSITORY),
 }
 COMMON_FIELDS = (CONF_NAME, CONF_INSTRUCTION, CONF_NOTIFY, CONF_INTERVAL)
 # Errors of the forms that the action can explain.
 ADD_WATCH_ERRORS = {
     "invalid_repository",
     "invalid_issue",
+    "invalid_image",
     "not_found",
     "invalid_regex",
     "no_keyword",
@@ -180,15 +185,17 @@ async def _async_add_watch(hass: HomeAssistant, call: ServiceCall) -> ServiceRes
 async def _async_get_release_notes(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse:
     """Return the notes of a release: the latest one, or the one of a tag."""
     entry = _loaded_entry(hass)
+    repository: str | None = None
     if entity_id := call.data.get(ATTR_ENTITY_ID):
-        repository = _selected(hass, [entity_id])[0].repository
-    elif text := call.data.get(CONF_REPOSITORY):
-        if (repository := parse_repository(text)) is None:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="add_watch_invalid_repository",
-            )
-    else:
+        repository = _selected(hass, [entity_id])[0].repository or None
+    elif (text := call.data.get(CONF_REPOSITORY)) and (
+        repository := parse_repository(text)
+    ) is None:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="add_watch_invalid_repository",
+        )
+    if not repository:
         raise ServiceValidationError(
             translation_domain=DOMAIN, translation_key="release_notes_no_repository"
         )

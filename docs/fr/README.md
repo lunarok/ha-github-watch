@@ -49,8 +49,8 @@ sont ajoutées.
 ## Veilles
 
 Sur la page de l'intégration, utilisez **Suivre une version**, **Suivre un
-ticket ou une pull request** ou **Chercher un mot-clé dans les notes de
-version**. Chaque veille est un appareil, modifiable ensuite (⋮ >
+ticket ou une pull request**, **Chercher un mot-clé dans les notes de
+version** ou **Suivre une image de conteneur**. Chaque veille est un appareil, modifiable ensuite (⋮ >
 **Reconfigurer**).
 
 Champs de toutes les veilles :
@@ -60,7 +60,7 @@ Champs de toutes les veilles :
 | Nom | Nom de la veille et de son appareil. Vide : le dépôt ou le ticket. |
 | Consigne | Ce qu'il faudra faire quand la veille change, par exemple *« Comparer avec le modèle officiel avant de changer »*. Elle est ajoutée à la notification et aux événements. |
 | Notifier | Envoyer une notification pour cette veille. |
-| Vérifier toutes les | Heures entre deux vérifications (de 0,25 à 168). Par défaut : 12 h pour les versions et les mots-clés, 6 h pour les tickets. |
+| Vérifier toutes les | Heures entre deux vérifications (de 0,25 à 168). Par défaut : 12 h pour les versions et les mots-clés, 6 h pour les tickets et les images. |
 
 ### Version d'un dépôt
 
@@ -110,6 +110,40 @@ même ligne, dans un ordre ou dans l'autre :
 yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 ```
 
+### Image de conteneur
+
+| Champ | Description |
+|---|---|
+| Image | Image et étiquette, comme `docker pull` les prend : `nginx`, `octo-org/example:lts`, `ghcr.io/octo-org/example:stable`. Sans étiquette : `latest`. Un digest (`@sha256:...`) est refusé : il ne change jamais. |
+| Dépôt source | Facultatif. Le dépôt GitHub dont les versions correspondent à l'image. Vide : celui que l'image déclare, s'il existe. |
+
+La veille suit l'image publiée sous l'étiquette sur Docker Hub, GitHub
+(`ghcr.io`) ou tout autre registre public (API OCI Distribution, jeton
+anonyme). Elle vous dit **qu'une** nouvelle image est sortie et **quelle
+version** c'est :
+
+- À chaque vérification, une requête `HEAD` lit le digest de l'étiquette.
+  Docker Hub ne compte pas les requêtes `HEAD` dans sa limite de
+  téléchargements, et la limite de GitHub n'est pas du tout utilisée.
+- Quand le digest change, la veille lit la version et la source de l'image :
+  le label `org.opencontainers.image.version` (et
+  `org.opencontainers.image.source` pour le dépôt). Sur Docker Hub, quand
+  l'image n'a pas de label de version, la version est l'autre étiquette la
+  plus précise qui a le même digest (`latest` → `1.27.3`). À défaut, le
+  digest court (`sha256:0123456789ab`) tient lieu de version.
+- La première vérification ne fait qu'enregistrer l'image. Ensuite, chaque
+  nouvelle image est « à faire », déclenche `github_watch_new_image` et vous
+  notifie, par exemple *« Nouvelle image ghcr.io/octo-org/example:stable :
+  1.1.0 → 1.2.0. »*, avec la consigne.
+
+Bon à savoir : la source déclarée par certaines images est le dépôt qui les
+*empaquette* (par exemple les images officielles de Docker Hub), pas celui de
+l'application. Indiquez alors le **Dépôt source**, pour que le lien et
+`github_watch.get_release_notes` pointent vers les bonnes versions. Les images
+privées ne sont pas prises en charge. Veille GitHub ne lit que les registres :
+elle ne sait pas quelle image tourne sur votre hôte et ne met pas à jour les
+conteneurs.
+
 ## Entités
 
 | Veille | Entité | État | Attributs |
@@ -119,11 +153,12 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 | Version, avec une version installée | `update` Mise à jour | activée quand la dernière version est plus récente que la version installée | version installée et dernière version, lien de la version, dépôt |
 | Ticket / PR | `sensor` Commentaires | nombre de commentaires | |
 | Mot-clé | `binary_sensor` Mot-clé trouvé | activé quand le mot-clé est dans les versions du dernier changement | version, extrait (200 caractères), lien, trouvé dans, dernière version, mots-clés ou expression, consigne, à faire, changé le |
+| Image | `sensor` Version publiée | version (sinon digest court) | image, digest, version précédente, digest précédent, créée le, révision, dépôt, lien, consigne, à faire, changé le |
 | Toutes | `sensor` Dernière vérification (diagnostic) | date | |
 | Veille GitHub | `sensor` Requêtes GitHub restantes (diagnostic) | requêtes restantes | limite, remise à zéro, jeton, requêtes envoyées, non modifiées |
 
 **À faire** (`pending`) vaut `true` après un changement qui demande une action
-(nouvelle version, ticket fermé ou fusionné, mot-clé trouvé), jusqu'à ce qu'il
+(nouvelle version, ticket fermé ou fusionné, mot-clé trouvé, nouvelle image), jusqu'à ce qu'il
 soit marqué comme vu avec le bouton **Vu** de la carte ou l'action
 `github_watch.acknowledge`. Il est gardé après un redémarrage. **Changé le**
 (`changed_at`) est la date de ce changement. Un ticket rouvert n'est plus « à
@@ -178,6 +213,7 @@ fin du message.
 | `github_watch_issue_reopened` | ticket rouvert | comme ci-dessus |
 | `github_watch_fix_released` | première version avec la correction d'un ticket résolu | `number`, `title`, `url`, `pull`, `pull_url`, `tag`, `release_url` |
 | `github_watch_keyword_found` | mot-clé trouvé dans une ou plusieurs nouvelles versions | `tag`, `url`, `text`, `excerpt`, `matches` (tag, url, text, excerpt de chacune) |
+| `github_watch_new_image` | nouvelle image sous l'étiquette | `image`, `version`, `previous_version`, `digest`, `previous_digest`, `source`, `created`, `url` |
 
 Chaque événement a aussi `watch`, `watch_id`, `watch_type`, `repository` et
 `instruction`. Exemple d'automatisation :
@@ -228,8 +264,9 @@ ticket doit exister). Elle renvoie `watch_id` et `title`.
 
 | Champ | Types | Description |
 |---|---|---|
-| `type` | tous | `release`, `issue` ou `keyword`. |
-| `repository` | version, mot-clé | `owner/repo` ou l'URL du dépôt. |
+| `type` | tous | `release`, `issue`, `keyword` ou `image`. |
+| `image` | image | Image et étiquette, par exemple `ghcr.io/octo-org/example:stable`. |
+| `repository` | version, mot-clé, image | `owner/repo` ou l'URL du dépôt (source facultative pour une image). |
 | `issue` | ticket | `owner/repo#123` ou l'URL du ticket ou de la pull request. |
 | `keywords` / `regex` | mot-clé | Mots-clés, ou une expression régulière. |
 | `case_sensitive` | mot-clé | Par défaut `false`. |
@@ -284,7 +321,7 @@ filter:
 |---|---|
 | `title` | Titre de la carte. Vide : pas de titre. Par défaut : *Veille GitHub*. |
 | `entry` | ID de l'entrée Veille GitHub. Facultatif : il n'y a qu'une entrée. |
-| `filter` | Types affichés : `release`, `issue`, `pull`, `keyword`. Par défaut : tous. |
+| `filter` | Types affichés : `release`, `issue`, `pull`, `keyword`, `image`. Par défaut : tous. |
 | `only_pending` | Seulement les veilles avec un changement à faire. Par défaut : `false`. |
 | `max_items` | Nombre maximum de veilles affichées. Par défaut : toutes. |
 
@@ -356,7 +393,12 @@ précis, cherche des mots-clés dans les notes de version, et a une consigne et
 une notification par veille. Les deux s'utilisent ensemble.
 
 **Les dépôts privés sont-ils pris en charge ?** Pas encore : Veille GitHub est
-faite pour les dépôts publics.
+faite pour les dépôts publics et les images publiques.
+
+**Met-elle à jour mes conteneurs ?** Non. Une veille d'image vous dit qu'une
+nouvelle image est publiée, et sa version. Pour savoir quelle image tourne et
+la mettre à jour, utilisez un outil qui voit votre hôte, comme l'intégration
+Portainer de Home Assistant.
 
 **L'intégration écrit-elle sur GitHub ?** Non, elle ne fait que lire.
 

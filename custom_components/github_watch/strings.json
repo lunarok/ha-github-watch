@@ -250,6 +250,66 @@
           "title": "Watch a release"
         }
       }
+    },
+    "image": {
+      "abort": {
+        "already_configured": "This watch already exists.",
+        "reconfigure_successful": "The watch was changed."
+      },
+      "entry_type": "Container image",
+      "error": {
+        "cannot_connect": "Cannot reach the registry or GitHub. Try again later.",
+        "invalid_auth": "GitHub refused the token.",
+        "invalid_image": "Write an image such as nginx, owner/name:tag or ghcr.io/owner/name:tag (not a digest).",
+        "invalid_repository": "Write owner/repository, or paste the URL of the repository.",
+        "not_found": "Not found (or private: only public images are supported).",
+        "rate_limited": "Rate limit reached until {reset}. Try again later."
+      },
+      "initiate_flow": {
+        "user": "Watch a container image"
+      },
+      "step": {
+        "reconfigure": {
+          "data": {
+            "image": "Image",
+            "instruction": "Instruction",
+            "interval": "Check every",
+            "name": "Name",
+            "notify": "Notify",
+            "repository": "Source repository"
+          },
+          "data_description": {
+            "image": "Image and tag, for example ghcr.io/home-assistant/home-assistant:stable or nginx:latest. Without a tag: latest.",
+            "instruction": "What to do when this watch changes. It is added to the notification and the events.",
+            "interval": "Hours between two checks. Checks use the registry, not the GitHub rate limit.",
+            "name": "Name of the watch. Empty: the image.",
+            "notify": "Send a notification when a new image is published under this tag.",
+            "repository": "Optional. GitHub repository whose releases match the image. Empty: the one the image declares (label org.opencontainers.image.source), if any."
+          },
+          "description": "Follow the image published under a tag of Docker Hub, GitHub (ghcr.io) or another public registry, and its version.",
+          "title": "Change the image watch"
+        },
+        "user": {
+          "data": {
+            "image": "Image",
+            "instruction": "Instruction",
+            "interval": "Check every",
+            "name": "Name",
+            "notify": "Notify",
+            "repository": "Source repository"
+          },
+          "data_description": {
+            "image": "Image and tag, for example ghcr.io/home-assistant/home-assistant:stable or nginx:latest. Without a tag: latest.",
+            "instruction": "What to do when this watch changes. It is added to the notification and the events.",
+            "interval": "Hours between two checks. Checks use the registry, not the GitHub rate limit.",
+            "name": "Name of the watch. Empty: the image.",
+            "notify": "Send a notification when a new image is published under this tag.",
+            "repository": "Optional. GitHub repository whose releases match the image. Empty: the one the image declares (label org.opencontainers.image.source), if any."
+          },
+          "description": "Follow the image published under a tag of Docker Hub, GitHub (ghcr.io) or another public registry, and its version.",
+          "title": "Watch a container image"
+        }
+      }
     }
   },
   "entity": {
@@ -299,6 +359,44 @@
     "sensor": {
       "comments": {
         "name": "Comments"
+      },
+      "image_version": {
+        "name": "Published version",
+        "state_attributes": {
+          "image": {
+            "name": "Image"
+          },
+          "digest": {
+            "name": "Digest"
+          },
+          "previous_version": {
+            "name": "Previous version"
+          },
+          "previous_digest": {
+            "name": "Previous digest"
+          },
+          "created": {
+            "name": "Created at"
+          },
+          "revision": {
+            "name": "Revision"
+          },
+          "repository": {
+            "name": "Repository"
+          },
+          "url": {
+            "name": "Link"
+          },
+          "instruction": {
+            "name": "Instruction"
+          },
+          "pending": {
+            "name": "To do"
+          },
+          "changed_at": {
+            "name": "Changed at"
+          }
+        }
       },
       "issue_state": {
         "name": "State",
@@ -433,6 +531,9 @@
     "add_watch_invalid_auth": {
       "message": "GitHub refused the token."
     },
+    "add_watch_invalid_image": {
+      "message": "The image is not valid: use name, owner/name:tag or registry/owner/name:tag."
+    },
     "add_watch_invalid_issue": {
       "message": "The issue is not valid: use owner/repo#123 or its URL."
     },
@@ -449,7 +550,7 @@
       "message": "Give keywords or a regular expression."
     },
     "add_watch_not_found": {
-      "message": "GitHub does not find this repository, issue or pull request."
+      "message": "GitHub or the registry does not find this repository, issue, pull request or image."
     },
     "add_watch_rate_limited": {
       "message": "GitHub rate limit reached: try again later."
@@ -526,6 +627,10 @@
           "name": "Case sensitive",
           "description": "Search with the case (keyword)."
         },
+        "image": {
+          "name": "Image",
+          "description": "Image and tag, for example ghcr.io/owner/name:stable (image)."
+        },
         "include_prereleases": {
           "name": "Pre-releases",
           "description": "Also follow pre-releases (release and keyword)."
@@ -568,11 +673,11 @@
         },
         "repository": {
           "name": "Repository",
-          "description": "owner/repo or the URL of the repository (release and keyword)."
+          "description": "owner/repo or the URL of the repository (release and keyword; optional source for an image)."
         },
         "type": {
           "name": "Type",
-          "description": "Kind of watch: release, issue or pull request, keyword in release notes."
+          "description": "Kind of watch: release, issue or pull request, keyword in release notes, container image."
         }
       }
     },
@@ -610,7 +715,8 @@
       "options": {
         "release": "Release of a repository",
         "issue": "Issue or pull request",
-        "keyword": "Keyword in release notes"
+        "keyword": "Keyword in release notes",
+        "image": "Container image"
       }
     }
   }

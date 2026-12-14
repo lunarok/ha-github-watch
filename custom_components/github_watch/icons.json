@@ -12,6 +12,9 @@
       "comments": {
         "default": "mdi:comment-multiple-outline"
       },
+      "image_version": {
+        "default": "mdi:docker"
+      },
       "issue_state": {
         "default": "mdi:record-circle-outline",
         "state": {

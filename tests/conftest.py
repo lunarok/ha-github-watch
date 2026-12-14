@@ -19,7 +19,7 @@ from custom_components.github_watch.const import (
     DOMAIN,
 )
 
-from .const import ANONYMOUS_RATE_LIMIT, RATE_LIMIT_URL, REPOSITORY
+from .const import ANONYMOUS_RATE_LIMIT, IMAGE, RATE_LIMIT_URL, REPOSITORY
 
 
 @pytest.fixture(autouse=True)
@@ -94,8 +94,21 @@ WATCH_DEFAULTS: dict[str, dict[str, Any]] = {
         "notify": True,
         "interval": 12.0,
     },
+    "image": {
+        "image": IMAGE,
+        "repository": "",
+        "name": "",
+        "instruction": "Pull the new image",
+        "notify": True,
+        "interval": 6.0,
+    },
 }
-TITLES = {"release": REPOSITORY, "issue": f"{REPOSITORY}#7", "keyword": f"{REPOSITORY}: yolo"}
+TITLES = {
+    "release": REPOSITORY,
+    "issue": f"{REPOSITORY}#7",
+    "keyword": f"{REPOSITORY}: yolo",
+    "image": IMAGE,
+}
 
 
 def watch(kind: str, **data: Any) -> ConfigSubentryData:

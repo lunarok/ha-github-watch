@@ -17,22 +17,26 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 import voluptuous as vol
 
 from .const import (
+    CONF_IMAGE,
     CONF_INSTRUCTION,
     CONF_IS_PULL,
     CONF_NUMBER,
     DOMAIN,
     SIGNAL_WATCHES_UPDATED,
+    SUBENTRY_IMAGE,
     SUBENTRY_ISSUE,
     SUBENTRY_KEYWORD,
     SUBENTRY_RELEASE,
 )
 from .coordinator import WatchCoordinator
+from .registry import short_digest
 
 # Entity that stands for the watch (the one the card links to).
 MAIN_ENTITY = {
     SUBENTRY_RELEASE: ("sensor", "latest_release"),
     SUBENTRY_ISSUE: ("sensor", "issue_state"),
     SUBENTRY_KEYWORD: ("binary_sensor", "keyword_found"),
+    SUBENTRY_IMAGE: ("sensor", "image_version"),
 }
 
 
@@ -61,6 +65,10 @@ def _status(coordinator: WatchCoordinator, data: dict[str, Any]) -> str | None:
         if "tag" not in data:
             return None
         return "keyword_found" if data.get("match") else "keyword_not_found"
+    if coordinator.kind == SUBENTRY_IMAGE:
+        if not data.get("digest"):
+            return None
+        return "new_image" if data.get("pending") else "image"
     if not data.get("tag"):
         return None
     return "new_release" if data.get("pending") else "release"
@@ -84,12 +92,17 @@ def watch_summary(hass: HomeAssistant, coordinator: WatchCoordinator) -> dict[st
         url = match.get("url")
     else:
         url = data.get("url") or coordinator.url
+    tag, previous_tag = data.get("tag"), data.get("previous_tag")
+    if coordinator.kind == SUBENTRY_IMAGE:
+        tag = data.get("version") or short_digest(data.get("digest"))
+        previous_tag = data.get("previous_version") or short_digest(data.get("previous_digest"))
     return {
         "id": subentry.subentry_id,
         "entry_id": coordinator.config_entry.entry_id,
         "type": kind,
         "name": coordinator.watch_name,
-        "repository": coordinator.repository,
+        "repository": coordinator.repository or None,
+        "image": subentry.data.get(CONF_IMAGE),
         "number": subentry.data.get(CONF_NUMBER),
         "url": url,
         "instruction": subentry.data.get(CONF_INSTRUCTION) or None,
@@ -100,9 +113,9 @@ def watch_summary(hass: HomeAssistant, coordinator: WatchCoordinator) -> dict[st
         "changed_at": data.get("changed_at"),
         "acknowledged_at": data.get("acknowledged_at"),
         "last_check": data.get("last_check"),
-        "tag": data.get("tag"),
-        "previous_tag": data.get("previous_tag"),
-        "published_at": data.get("published_at"),
+        "tag": tag,
+        "previous_tag": previous_tag,
+        "published_at": data.get("published_at") or data.get("created"),
         "title": data.get("title"),
         "closed_at": data.get("closed_at"),
         "comments": data.get("comments"),

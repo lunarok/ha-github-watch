@@ -49,8 +49,8 @@ added to it.
 ## Watches
 
 On the integration page, use **Watch a release**, **Watch an issue or a pull
-request** or **Search a keyword in release notes**. Each watch is a
-device, and can be changed later (⋮ > **Reconfigure**).
+request**, **Search a keyword in release notes** or **Watch a container
+image**. Each watch is a device, and can be changed later (⋮ > **Reconfigure**).
 
 Fields of every watch:
 
@@ -59,7 +59,7 @@ Fields of every watch:
 | Name | Name of the watch and of its device. Empty: the repository or the issue. |
 | Instruction | What to do when the watch changes, for example *"Compare with the official model before switching"*. It is added to the notification and to the events. |
 | Notify | Send a notification for this watch. |
-| Check every | Hours between two checks (0.25 to 168). Defaults: 12 h for releases and keywords, 6 h for issues. |
+| Check every | Hours between two checks (0.25 to 168). Defaults: 12 h for releases and keywords, 6 h for issues and images. |
 
 ### Release of a repository
 
@@ -108,6 +108,38 @@ in either order:
 yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 ```
 
+### Container image
+
+| Field | Description |
+|---|---|
+| Image | Image and tag, as `docker pull` takes them: `nginx`, `octo-org/example:lts`, `ghcr.io/octo-org/example:stable`. Without a tag: `latest`. A digest (`@sha256:...`) is refused: it never changes. |
+| Source repository | Optional. The GitHub repository whose releases match the image. Empty: the one the image declares, if any. |
+
+The watch follows the image published under the tag on Docker Hub, GitHub
+(`ghcr.io`) or any other public registry (OCI Distribution API, anonymous
+token). It tells you **that** a new image is out and **which version** it is:
+
+- At each check, one `HEAD` request reads the digest of the tag. Docker Hub
+  does not count `HEAD` requests in its pull limit, and the GitHub rate limit
+  is not used at all.
+- When the digest changes, the watch reads the version and the source of the
+  image: the label `org.opencontainers.image.version` (and
+  `org.opencontainers.image.source` for the repository). On Docker Hub, when
+  the image has no version label, the version is the most precise other tag
+  with the same digest (`latest` → `1.27.3`). Without any of these, the short
+  digest (`sha256:0123456789ab`) stands for the version.
+- The first check only records the image. Then each new image is "to do",
+  fires `github_watch_new_image` and notifies you, for example
+  *"New image ghcr.io/octo-org/example:stable: 1.1.0 → 1.2.0."*, with the
+  instruction.
+
+Good to know: the source declared by some images is the repository that
+*packages* them (for example the official images of Docker Hub), not the one
+of the application. Give the **Source repository** then, so that the link and
+`github_watch.get_release_notes` point to the right releases. Private images
+are not supported. GitHub Watch reads registries only: it does not know which
+image runs on your host, and does not update containers.
+
 ## Entities
 
 | Watch | Entity | State | Attributes |
@@ -117,11 +149,12 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 | Release, with an installed version | `update` Update | on when the latest release is newer than the installed version | installed and latest version, release link, repository |
 | Issue / PR | `sensor` Comments | number of comments | |
 | Keyword | `binary_sensor` Keyword found | on when the keyword is in the releases of the last change | version, excerpt (200 characters), link, found in, latest release, keywords or expression, instruction, to do, changed at |
+| Image | `sensor` Published version | version (else short digest) | image, digest, previous version, previous digest, created at, revision, repository, link, instruction, to do, changed at |
 | Every watch | `sensor` Last check (diagnostic) | time | |
 | GitHub Watch | `sensor` GitHub requests left (diagnostic) | requests left | limit, reset, token, requests sent, not modified |
 
 **To do** (`pending`) is `true` after a change that asks for an action (new
-release, issue closed or merged, keyword found), until it is acknowledged with
+release, issue closed or merged, keyword found, new image), until it is acknowledged with
 the **Seen** button of the card or the `github_watch.acknowledge` action. It
 is kept across restarts. **Changed at** (`changed_at`) is the time of that
 change. An issue that is reopened is no longer "to do".
@@ -174,6 +207,7 @@ at the end of the message.
 | `github_watch_issue_reopened` | issue reopened | same as above |
 | `github_watch_fix_released` | first release with the fix of a resolved issue | `number`, `title`, `url`, `pull`, `pull_url`, `tag`, `release_url` |
 | `github_watch_keyword_found` | keyword found in new release(s) | `tag`, `url`, `text`, `excerpt`, `matches` (tag, url, text, excerpt of each) |
+| `github_watch_new_image` | new image under the tag | `image`, `version`, `previous_version`, `digest`, `previous_digest`, `source`, `created`, `url` |
 
 Every event also has `watch`, `watch_id`, `watch_type`, `repository` and
 `instruction`. Example of automation:
@@ -223,8 +257,9 @@ of the integration page (the repository or the issue must exist). It returns
 
 | Field | Types | Description |
 |---|---|---|
-| `type` | all | `release`, `issue` or `keyword`. |
-| `repository` | release, keyword | `owner/repo` or the URL of the repository. |
+| `type` | all | `release`, `issue`, `keyword` or `image`. |
+| `image` | image | Image and tag, for example `ghcr.io/octo-org/example:stable`. |
+| `repository` | release, keyword, image | `owner/repo` or the URL of the repository (optional source for an image). |
 | `issue` | issue | `owner/repo#123` or the URL of the issue or pull request. |
 | `keywords` / `regex` | keyword | Keywords, or a regular expression. |
 | `case_sensitive` | keyword | Default `false`. |
@@ -279,7 +314,7 @@ filter:
 |---|---|
 | `title` | Title of the card. Empty: no title. Default: *GitHub Watch*. |
 | `entry` | ID of the GitHub Watch entry. Optional: there is a single entry. |
-| `filter` | Types shown: `release`, `issue`, `pull`, `keyword`. Default: all. |
+| `filter` | Types shown: `release`, `issue`, `pull`, `keyword`, `image`. Default: all. |
 | `only_pending` | Only the watches with a change to do. Default: `false`. |
 | `max_items` | Most watches shown. Default: all. |
 
@@ -348,7 +383,12 @@ request, searches keywords in release notes, and has an instruction and a
 notification per watch. Both can be used together.
 
 **Are private repositories supported?** Not yet: GitHub Watch is meant for
-public repositories.
+public repositories and public images.
+
+**Does it update my containers?** No. An image watch tells you that a new
+image is published and its version. To know which image runs and to update
+it, use a tool that sees your host, such as the Portainer integration of Home
+Assistant.
 
 **Does the integration write anything on GitHub?** No, it only reads.
 

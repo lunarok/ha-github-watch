@@ -21,15 +21,19 @@ from homeassistant.util import dt as dt_util
 from . import GitHubWatchConfigEntry
 from .api import GitHubClient
 from .const import (
+    CONF_IMAGE,
     CONF_INSTRUCTION,
     CONF_NUMBER,
     CONF_REPOSITORY,
     ISSUE_STATES,
+    SUBENTRY_IMAGE,
     SUBENTRY_ISSUE,
     SUBENTRY_RELEASE,
+    SUBENTRY_TYPES,
 )
 from .coordinator import WatchCoordinator
 from .entity import WatchEntity, hub_device
+from .registry import short_digest
 
 # Only the sensor of the rate limit polls, and it only reads the client.
 SCAN_INTERVAL = timedelta(minutes=1)
@@ -80,6 +84,27 @@ def _issue_attributes(coordinator: WatchCoordinator, data: dict[str, Any]) -> di
     }
 
 
+def _image_version(coordinator: WatchCoordinator, data: dict[str, Any]) -> str | None:
+    """Version published under the tag, else the short digest."""
+    return data.get("version") or short_digest(data.get("digest"))
+
+
+def _image_attributes(coordinator: WatchCoordinator, data: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "image": coordinator.config[CONF_IMAGE],
+        "digest": data.get("digest"),
+        "previous_version": data.get("previous_version")
+        or short_digest(data.get("previous_digest")),
+        "previous_digest": data.get("previous_digest"),
+        "created": data.get("created"),
+        "revision": data.get("revision"),
+        "repository": coordinator.repository or None,
+        "url": data.get("url") or coordinator.url,
+        "instruction": coordinator.config.get(CONF_INSTRUCTION) or None,
+        **_follow_up(data),
+    }
+
+
 def _last_check(coordinator: WatchCoordinator, data: dict[str, Any]) -> datetime | None:
     return coordinator.last_check
 
@@ -109,11 +134,18 @@ SENSORS: tuple[WatchSensorDescription, ...] = (
         value=lambda coordinator, data: data.get("comments"),
     ),
     WatchSensorDescription(
+        key="image_version",
+        translation_key="image_version",
+        kinds=(SUBENTRY_IMAGE,),
+        value=_image_version,
+        attributes=_image_attributes,
+    ),
+    WatchSensorDescription(
         key="last_check",
         translation_key="last_check",
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
-        kinds=("release", "issue", "keyword"),
+        kinds=SUBENTRY_TYPES,
         value=_last_check,
     ),
 )

@@ -35,6 +35,11 @@ async def async_get_config_entry_diagnostics(
                 "reset": limit.reset.isoformat() if limit.reset else None,
             },
         },
+        "registry": {
+            "requests": data.registry.requests,
+            "docker_hub_remaining": data.registry.docker_hub_remaining,
+            "docker_hub_limit": data.registry.docker_hub_limit,
+        },
         "notifier": {
             "enabled": data.notifier.enabled,
             "action": data.notifier.script is not None,

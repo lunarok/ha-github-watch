@@ -35,6 +35,7 @@ from .api import (
 )
 from .const import (
     CONF_CASE_SENSITIVE,
+    CONF_IMAGE,
     CONF_INSTRUCTION,
     CONF_INTERVAL,
     CONF_IS_PULL,
@@ -50,6 +51,7 @@ from .const import (
     EVENT_ISSUE_CLOSED,
     EVENT_ISSUE_REOPENED,
     EVENT_KEYWORD_FOUND,
+    EVENT_NEW_IMAGE,
     EVENT_NEW_RELEASE,
     GITHUB_URL,
     ISSUE_CLOSED_COMPLETED,
@@ -57,12 +59,15 @@ from .const import (
     ISSUE_MERGED,
     ISSUE_OPEN,
     SIGNAL_WATCHES_UPDATED,
+    SUBENTRY_IMAGE,
     SUBENTRY_ISSUE,
     SUBENTRY_KEYWORD,
 )
 from .fix import async_contains, async_timeline, find_fixing_pull, notes_name_pull
 from .matcher import InvalidPatternError, build_pattern, search
 from .notifier import Notification, Notifier
+from .parse import ImageRef, parse_image
+from .registry import RegistryClient, short_digest
 from .store import WatchStore
 
 if TYPE_CHECKING:
@@ -101,15 +106,22 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         client: GitHubClient,
         store: WatchStore,
         notifier: Notifier,
+        *,
+        registry: RegistryClient | None = None,
     ) -> None:
         """Prepare the watch of a subentry."""
         self.subentry = subentry
         self.kind = subentry.subentry_type
         self.client = client
+        self.registry = registry
         self.store = store
         self.notifier = notifier
         self.config = subentry.data
-        self.repository: str = subentry.data[CONF_REPOSITORY]
+        # An image watch may name no repository: the image tells its source.
+        self.repository: str = subentry.data.get(CONF_REPOSITORY) or ""
+        self.image: ImageRef | None = (
+            parse_image(subentry.data[CONF_IMAGE]) if self.kind == SUBENTRY_IMAGE else None
+        )
         hours = float(subentry.data.get(CONF_INTERVAL, DEFAULT_INTERVAL[self.kind]))
         super().__init__(
             hass,
@@ -143,7 +155,21 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if self.kind == SUBENTRY_ISSUE:
             kind = "pull" if self.config.get(CONF_IS_PULL) else "issues"
             return f"{GITHUB_URL}/{self.repository}/{kind}/{self.config[CONF_NUMBER]}"
+        if self.kind == SUBENTRY_IMAGE:
+            return self.image_url
         return f"{GITHUB_URL}/{self.repository}/releases"
+
+    @property
+    def image_url(self) -> str:
+        """Releases of the source repository, else the page of the image."""
+        if self.repository:
+            return f"{GITHUB_URL}/{self.repository}/releases"
+        assert self.image is not None
+        if self.image.is_docker_hub:
+            namespace, _, name = self.image.repository.partition("/")
+            path = f"_/{name}" if namespace == "library" else f"r/{self.image.repository}"
+            return f"https://hub.docker.com/{path}"
+        return f"https://{self.image.registry}/{self.image.repository}"
 
     @property
     def _issue_id(self) -> str:
@@ -164,6 +190,7 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not state or not (last_check := dt_util.parse_datetime(state.get("last_check", ""))):
             return False
         self.last_check = last_check
+        self._use_source(state)
         self.async_set_updated_data(state)
         assert self.update_interval is not None
         due_in = (last_check + self.update_interval - dt_util.utcnow()).total_seconds()
@@ -215,6 +242,8 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             if self.kind == SUBENTRY_ISSUE:
                 state = await self._async_check_issue(previous)
+            elif self.kind == SUBENTRY_IMAGE:
+                state = await self._async_check_image(previous)
             else:
                 state = await self._async_check_releases(previous)
         except GitHubAuthError as err:
@@ -580,6 +609,75 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return state
 
     # ------------------------------------------------------------------
+    # Image of a container registry
+    # ------------------------------------------------------------------
+
+    def _use_source(self, state: dict[str, Any]) -> None:
+        """Without a repository in the watch, use the source told by the image."""
+        if self.kind == SUBENTRY_IMAGE and not self.config.get(CONF_REPOSITORY):
+            self.repository = state.get("source") or ""
+
+    async def _async_check_image(self, previous: dict[str, Any] | None) -> dict[str, Any]:
+        assert self.image is not None
+        assert self.registry is not None
+        digest = await self.registry.get_digest(self.image)
+        state: dict[str, Any] = dict(previous or {})
+        if state.get("digest") == digest:
+            # Nothing was published: no other request.
+            return state
+        info = await self.registry.get_info(self.image, digest)
+        old_digest = state.get("digest")
+        old_version = state.get("version")
+        state.update(
+            digest=digest,
+            version=info.version,
+            source=info.source,
+            revision=info.revision,
+            created=info.created,
+        )
+        self._use_source(state)
+        state["url"] = self.image_url
+        if previous is None or old_digest is None:
+            return state
+        state.update(
+            previous_digest=old_digest,
+            previous_version=old_version,
+            changed_at=dt_util.utcnow().isoformat(),
+            pending=True,
+        )
+        self._new_image(state)
+        return state
+
+    def _new_image(self, state: dict[str, Any]) -> None:
+        assert self.image is not None
+        version = state.get("version") or short_digest(state["digest"])
+        previous = state.get("previous_version") or short_digest(state.get("previous_digest"))
+        data = {
+            "image": str(self.image),
+            "version": state.get("version"),
+            "previous_version": state.get("previous_version"),
+            "digest": state["digest"],
+            "previous_digest": state.get("previous_digest"),
+            "source": state.get("source"),
+            "created": state.get("created"),
+            "url": state.get("url"),
+        }
+        self._fire(EVENT_NEW_IMAGE, data)
+        lang = messages.language(self.hass)
+        self._notify(
+            EVENT_NEW_IMAGE,
+            messages.text(lang, "new_image_title", watch=self.watch_name, version=version),
+            messages.text(
+                lang,
+                "new_image",
+                image=str(self.image),
+                previous=previous or messages.text(lang, "none"),
+                version=version,
+            ),
+            data["url"],
+        )
+
+    # ------------------------------------------------------------------
     # Events and notification
     # ------------------------------------------------------------------
 
@@ -590,7 +688,7 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "watch": self.watch_name,
                 "watch_id": self.subentry.subentry_id,
                 "watch_type": self.kind,
-                "repository": self.repository,
+                "repository": self.repository or None,
                 "instruction": self.instruction,
                 **data,
             },
@@ -617,7 +715,7 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             message=message,
             url=url,
             watch=self.watch_name,
-            repository=self.repository,
+            repository=self.repository or (str(self.image) if self.image else ""),
             instruction=self.instruction,
             event=event,
         )

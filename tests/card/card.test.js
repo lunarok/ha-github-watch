@@ -113,3 +113,31 @@ test("both languages have the same texts", () => {
   assert.equal(strings("de"), STRINGS.en);
   assert.equal(strings(undefined), STRINGS.en);
 });
+
+test("image watch: image, version, previous version and badge", () => {
+  const image = {
+    id: "w-image",
+    entry_id: "entry1",
+    type: "image",
+    name: "Web server",
+    repository: null,
+    image: "ghcr.io/octo-org/example:stable",
+    url: "https://ghcr.io/octo-org/example",
+    instruction: "Pull the new image",
+    entity_id: "sensor.web_server_published_version",
+    available: true,
+    status: "new_image",
+    pending: true,
+    changed_at: "2026-12-13T10:00:00+00:00",
+    tag: "1.2.0",
+    previous_tag: "1.1.0",
+  };
+  const html = renderContent([image], {}, "en");
+  assert.match(html, /<span class="badge new_image">New image<\/span>/);
+  assert.match(html, /ghcr\.io\/octo-org\/example:stable · 1\.2\.0 · previous: 1\.1\.0/);
+  assert.match(html, /icon="mdi:docker"/);
+  assert.match(html, /aria-label="Open"/);
+  const fr = renderContent([{ ...image, pending: false, status: "image" }], {}, "fr");
+  assert.match(fr, /<span class="badge image">Image<\/span>/);
+  assert.deepEqual(normalizeConfig({ filter: ["image"] }), { filter: ["image"] });
+});
