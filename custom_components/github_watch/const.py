@@ -35,6 +35,8 @@ CONF_KEYWORDS: Final = "keywords"
 CONF_REGEX: Final = "regex"
 CONF_CASE_SENSITIVE: Final = "case_sensitive"
 CONF_TEST_TEXT: Final = "test_text"
+CONF_INSTALLED_VERSION: Final = "installed_version"
+CONF_INSTALLED_ENTITY: Final = "installed_entity"
 
 # Default intervals, in hours.
 DEFAULT_INTERVAL: Final = {

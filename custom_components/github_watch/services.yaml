@@ -48,6 +48,12 @@ add_watch:
     include_prereleases:
       selector:
         boolean:
+    installed_version:
+      selector:
+        text:
+    installed_entity:
+      selector:
+        entity:
     name:
       selector:
         text:

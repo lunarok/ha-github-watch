@@ -200,6 +200,8 @@ async def test_release_watch(
         "instruction": "Compare before upgrading",
         "notify": True,
         "interval": 12.0,
+        "installed_version": "",
+        "installed_entity": "",
     }
 
     # The same repository twice.
@@ -207,6 +209,21 @@ async def test_release_watch(
     result = await _submit(hass, result, {"repository": "octo-org/example", "interval": 6})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+async def test_release_installed_version_twice(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    result = await _start(hass, entry, "release")
+    result = await _submit(
+        hass,
+        result,
+        {
+            "repository": "octo-org/example",
+            "interval": 12,
+            "installed_version": "1.0",
+            "installed_entity": "sensor.example_version",
+        },
+    )
+    assert result["errors"] == {"installed_entity": "installed_twice"}
 
 
 @pytest.mark.parametrize(

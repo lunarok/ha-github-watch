@@ -191,6 +191,7 @@
       "entry_type": "Release",
       "error": {
         "cannot_connect": "Cannot reach GitHub. Try again later.",
+        "installed_twice": "Give the installed version or its entity, not both.",
         "invalid_auth": "GitHub refused the token.",
         "invalid_repository": "Write owner/repository, or paste the URL of the repository.",
         "not_found": "Not found on GitHub (or private).",
@@ -203,6 +204,8 @@
         "reconfigure": {
           "data": {
             "include_prereleases": "Include pre-releases",
+            "installed_entity": "Entity of the installed version",
+            "installed_version": "Installed version",
             "instruction": "Instruction",
             "interval": "Check every",
             "name": "Name",
@@ -211,6 +214,8 @@
           },
           "data_description": {
             "include_prereleases": "Also follow pre-releases (beta, release candidates).",
+            "installed_entity": "Optional, instead of the installed version: an entity whose state is the version you run (or an update entity).",
+            "installed_version": "Optional. The version you run, for example 1.0. An Update entity then compares it with the latest release.",
             "instruction": "What to do when this watch changes. It is added to the notification and the events.",
             "interval": "Hours between two checks. Without a token, GitHub allows 60 requests per hour for all watches.",
             "name": "Name of the watch. Empty: the repository or the issue.",
@@ -223,6 +228,8 @@
         "user": {
           "data": {
             "include_prereleases": "Include pre-releases",
+            "installed_entity": "Entity of the installed version",
+            "installed_version": "Installed version",
             "instruction": "Instruction",
             "interval": "Check every",
             "name": "Name",
@@ -231,6 +238,8 @@
           },
           "data_description": {
             "include_prereleases": "Also follow pre-releases (beta, release candidates).",
+            "installed_entity": "Optional, instead of the installed version: an entity whose state is the version you run (or an update entity).",
+            "installed_version": "Optional. The version you run, for example 1.0. An Update entity then compares it with the latest release.",
             "instruction": "What to do when this watch changes. It is added to the notification and the events.",
             "interval": "Hours between two checks. Without a token, GitHub allows 60 requests per hour for all watches.",
             "name": "Name of the watch. Empty: the repository or the issue.",
@@ -390,6 +399,19 @@
           }
         }
       }
+    },
+    "update": {
+      "release_update": {
+        "name": "Update",
+        "state_attributes": {
+          "installed_from": {
+            "name": "Installed version from"
+          },
+          "repository": {
+            "name": "Repository"
+          }
+        }
+      }
     }
   },
   "exceptions": {
@@ -501,6 +523,14 @@
         "include_prereleases": {
           "name": "Pre-releases",
           "description": "Also follow pre-releases (release and keyword)."
+        },
+        "installed_entity": {
+          "name": "Entity of the installed version",
+          "description": "Entity whose state is the version you run (release)."
+        },
+        "installed_version": {
+          "name": "Installed version",
+          "description": "The version you run, for an Update entity (release)."
         },
         "instruction": {
           "name": "Instruction",

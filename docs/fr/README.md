@@ -68,6 +68,10 @@ Champs de toutes les veilles :
 |---|---|
 | Dépôt | `propriétaire/dépôt`, ou l'URL du dépôt. |
 | Inclure les préversions | Suivre aussi les préversions (bêta, release candidates). |
+| Version installée | Facultatif. La version que vous utilisez, par exemple `1.0`. La veille a alors une entité **Mise à jour**, listée par la carte « Mises à jour » de Home Assistant quand une version plus récente est sortie. |
+| Entité de la version installée | Facultatif, à la place de la version installée : une entité dont l'état est la version utilisée, ou une entité `update` (sa version installée est lue). |
+
+Un `v` initial est ignoré pour comparer les versions (`v1.2` vaut `1.2`).
 
 ### Ticket ou pull request
 
@@ -100,6 +104,7 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 |---|---|---|---|
 | Version | `sensor` Dernière version | tag | nom de la version, lien, date de publication, préversion, version précédente, dépôt, consigne, à faire, changé le |
 | Ticket / PR | `sensor` État | `open`, `closed_completed`, `closed_not_planned`, `merged` (affichés traduits) | titre, lien, raison, date de fermeture, commentaires, étiquettes, dépôt, numéro, consigne, à faire, changé le |
+| Version, avec une version installée | `update` Mise à jour | activée quand la dernière version est plus récente que la version installée | version installée et dernière version, lien de la version, dépôt |
 | Ticket / PR | `sensor` Commentaires | nombre de commentaires | |
 | Mot-clé | `binary_sensor` Mot-clé trouvé | activé quand le mot-clé est dans les versions du dernier changement | version, extrait (200 caractères), lien, trouvé dans, dernière version, mots-clés ou expression, consigne, à faire, changé le |
 | Toutes | `sensor` Dernière vérification (diagnostic) | date | |
@@ -216,6 +221,7 @@ ticket doit exister). Elle renvoie `watch_id` et `title`.
 | `keywords` / `regex` | mot-clé | Mots-clés, ou une expression régulière. |
 | `case_sensitive` | mot-clé | Par défaut `false`. |
 | `include_prereleases` | version, mot-clé | Par défaut `false`. |
+| `installed_version` / `installed_entity` | version | Version installée, ou son entité (voir plus haut). |
 | `name`, `instruction`, `notify`, `interval` | tous | Comme dans le formulaire. |
 
 ```yaml
