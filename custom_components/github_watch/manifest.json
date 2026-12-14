@@ -1,0 +1,14 @@
+{
+  "domain": "github_watch",
+  "name": "GitHub Watch",
+  "codeowners": ["@lunarok"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/lunarok/ha-github-watch/blob/main/README.md",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/lunarok/ha-github-watch/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.0.1"
+}
