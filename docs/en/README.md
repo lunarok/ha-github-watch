@@ -200,8 +200,52 @@ data:
 
 ## Lovelace card
 
-The GitHub Watch card (one line per watch, instruction, "Seen" button) comes
-with version 0.2. The state needed for it is already kept by the integration.
+The integration loads its card itself: there is no resource to add. After the
+installation or an update, reload the page of your browser once.
+
+**Edit dashboard > Add card > GitHub Watch.** Every option is in the visual
+editor. In YAML:
+
+```yaml
+type: custom:github-watch-card
+title: GitHub Watch
+only_pending: false
+max_items: 10
+filter:
+  - release
+  - issue
+```
+
+| Option | Description |
+|---|---|
+| `title` | Title of the card. Empty: no title. Default: *GitHub Watch*. |
+| `entry` | ID of the GitHub Watch entry. Optional: there is a single entry. |
+| `filter` | Types shown: `release`, `issue`, `pull`, `keyword`. Default: all. |
+| `only_pending` | Only the watches with a change to do. Default: `false`. |
+| `max_items` | Most watches shown. Default: all. |
+
+Each line shows the type of the watch, its name (opens the entity), the
+repository, the state as a badge, the date of the last change and a link to
+GitHub. The lines are sorted by last change, newest first.
+
+| Badge | When |
+|---|---|
+| New release (blue) | a release came out and was not seen yet |
+| Release (grey) | the latest release, already seen |
+| Open (green) | the issue or pull request is open |
+| Resolved (purple) / Merged (purple) | closed as completed, or merged |
+| Not planned (grey) | closed as not planned, or pull request closed without merge |
+| Keyword found (orange) / Not found (grey) | keyword in the latest releases checked |
+| Unavailable (grey) | the watch could not be checked |
+
+While a change is **to do** (new release, issue resolved or closed, keyword
+found), the instruction of the watch is shown below it, with a **Seen**
+button. **Seen** acknowledges the change (like the action
+`github_watch.acknowledge`): the line stays, without the instruction. The
+excerpt of a keyword found is shown with the keyword highlighted.
+
+The card follows the theme (light or dark) and the language (English or
+French) of your profile, and fits a phone screen.
 
 ## GitHub rate limit and token
 

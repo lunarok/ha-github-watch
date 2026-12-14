@@ -16,6 +16,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 
 from .api import GitHubAuthError, GitHubClient, GitHubError, GitHubRateLimitError
+from .card import async_register_card
 from .const import (
     ANONYMOUS_LIMIT,
     CONF_TOKEN,
@@ -55,6 +56,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the actions of the integration."""
     async_setup_services(hass)
     async_setup_websocket(hass)
+    await async_register_card(hass)
     return True
 
 

@@ -1,0 +1,9 @@
+{
+  "name": "github-watch-card",
+  "private": true,
+  "description": "Tests of the Lovelace card of GitHub Watch (no dependency, Node.js only).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/card/card.test.js"
+  }
+}

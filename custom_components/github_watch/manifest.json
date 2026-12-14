@@ -2,6 +2,8 @@
   "domain": "github_watch",
   "name": "GitHub Watch",
   "after_dependencies": [
+    "frontend",
+    "http",
     "notify"
   ],
   "codeowners": [
@@ -15,5 +17,5 @@
   "issue_tracker": "https://github.com/lunarok/ha-github-watch/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.2"
+  "version": "0.2.0"
 }

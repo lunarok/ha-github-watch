@@ -39,6 +39,15 @@ official GitHub integration of Home Assistant, it does not replace it.
   `github_watch.zip`, and the entry of `CHANGELOG.md` (workflows
   `release-on-merge.yml` and `release.yml`). Do not edit `CHANGELOG.md` by hand.
 
+## Lovelace card
+
+`custom_components/github_watch/frontend/github-watch-card.js` is plain modern
+JavaScript, without build nor dependency: the integration serves it at a URL
+that holds its hash and loads it as a frontend module. Its texts (`en`, `fr`)
+are in the file. The rendering functions are pure and tested with Node.js
+(`node --test tests/card/card.test.js`); data shown comes from the websocket
+commands of `websocket.py`, and `card.py` registers the file.
+
 ## Translations
 
 `strings.json` is the reference; `translations/en.json` and
@@ -52,6 +61,7 @@ pip install -r requirements_test.txt   # Python 3.14
 ruff check . && ruff format --check .
 python3 .github/scripts/check_translations.py
 python -m pytest -q
+node --test tests/card/card.test.js
 ```
 
 Hassfest and the HACS validation run in the CI only.

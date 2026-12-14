@@ -29,6 +29,9 @@ dépôts entiers de votre compte.
   Un jeton facultatif en lecture seule porte la limite à 5 000.
 - Capteurs, capteurs binaires et un appareil par veille ; événements pour les
   automatisations.
+- Une carte Lovelace, chargée par l'intégration : une ligne par veille, un état
+  en couleur, la consigne tant qu'un changement est à faire, et un bouton
+  **Vu**.
 - Notification par l'action de votre choix (script, Telegram…) avec les
   variables `title`, `message` et `url`, ou par des entités `notify`.
 - Anglais et français.
@@ -43,7 +46,6 @@ toutes les options, les entités, les événements et des exemples.
 
 ## Feuille de route
 
-- 0.2 : carte Lovelace avec les consignes et un bouton « Vu ».
 - 0.3 : entité `update`, actions `add_watch` et `get_release_notes`, première
   version qui contient la correction d'un ticket.
 
