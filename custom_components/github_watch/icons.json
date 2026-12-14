@@ -36,6 +36,12 @@
     "acknowledge": {
       "service": "mdi:check-all"
     },
+    "add_watch": {
+      "service": "mdi:eye-plus-outline"
+    },
+    "get_release_notes": {
+      "service": "mdi:text-box-outline"
+    },
     "refresh": {
       "service": "mdi:refresh"
     }

@@ -15,3 +15,69 @@ acknowledge:
         entity:
           integration: github_watch
           multiple: true
+
+add_watch:
+  fields:
+    type:
+      required: true
+      selector:
+        select:
+          translation_key: watch_type
+          options:
+            - release
+            - issue
+            - keyword
+    repository:
+      example: octo-org/example
+      selector:
+        text:
+    issue:
+      example: octo-org/example#7
+      selector:
+        text:
+    keywords:
+      selector:
+        text:
+          multiple: true
+    regex:
+      selector:
+        text:
+    case_sensitive:
+      selector:
+        boolean:
+    include_prereleases:
+      selector:
+        boolean:
+    name:
+      selector:
+        text:
+    instruction:
+      selector:
+        text:
+          multiline: true
+    notify:
+      selector:
+        boolean:
+    interval:
+      selector:
+        number:
+          min: 0.25
+          max: 168
+          step: 0.25
+          unit_of_measurement: h
+          mode: box
+
+get_release_notes:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          integration: github_watch
+    repository:
+      example: octo-org/example
+      selector:
+        text:
+    tag:
+      example: v1.2.0
+      selector:
+        text:
