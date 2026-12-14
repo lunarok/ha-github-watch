@@ -7,6 +7,38 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.3.0 (2026-12-14)
+
+### English
+
+#### New
+
+- **First release with the fix of an issue.** When an issue is resolved, GitHub Watch finds the pull request that fixed it, then the first release (not a pre-release) that contains it: its notes name the pull request, or its tag contains the merge commit. When found, the watch is "to do" again, the event `github_watch_fix_released` is fired and you are notified with the instruction (for example "the fix of octo-org/example#7 (#12) is in v1.2"). A merged pull request is its own fix.
+- The State sensor has the attributes **Fixed by** and **Fixed in**; the card shows "Fixed in …" under the watch.
+
+#### Fixes
+
+- None
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- **Première version avec la correction d'un ticket.** Quand un ticket est résolu, Veille GitHub trouve la pull request qui l'a corrigé, puis la première version (hors préversion) qui la contient : ses notes citent la pull request, ou son tag contient le commit de fusion. Une fois trouvée, la veille redevient « à faire », l'événement `github_watch_fix_released` est envoyé et vous êtes notifié avec la consigne (par exemple « la correction de octo-org/example#7 (#12) est dans v1.2 »). Une pull request fusionnée est sa propre correction.
+- Le capteur État a les attributs **Corrigé par** et **Corrigé dans** ; la carte affiche « Corrigé dans … » sous la veille.
+
+#### Corrections
+
+- Aucune
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.2.2 (2026-12-14)
 
 ### English
