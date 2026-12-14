@@ -27,6 +27,8 @@ export const STRINGS = {
     open_github: "Open on GitHub",
     found_in: "Found in {tags}",
     previous: "previous: {tag}",
+    fixed_in: "Fixed in {tag}",
+    fixed_by: "Fixed by #{pull}, not released yet",
     status: {
       release: "Release",
       new_release: "New release",
@@ -64,6 +66,8 @@ export const STRINGS = {
     open_github: "Ouvrir sur GitHub",
     found_in: "Trouvé dans {tags}",
     previous: "précédente : {tag}",
+    fixed_in: "Corrigé dans {tag}",
+    fixed_by: "Corrigé par #{pull}, pas encore publié",
     status: {
       release: "Version",
       new_release: "Nouvelle version",
@@ -227,6 +231,15 @@ function renderWatch(watch, t, language) {
          title="${escapeHtml(t.open_github)}" aria-label="${escapeHtml(t.open_github)}"><ha-icon icon="mdi:open-in-new"></ha-icon></a>`
     : "";
   let extra = "";
+  if (watch.fix && watch.fix.pull) {
+    const release = safeUrl(watch.fix.release_url);
+    const text = watch.fix.release
+      ? escapeHtml(format(t.fixed_in, { tag: watch.fix.release }))
+      : escapeHtml(format(t.fixed_by, { pull: watch.fix.pull }));
+    extra += release
+      ? `<div class="fix"><a href="${escapeHtml(release)}" target="_blank" rel="noreferrer noopener">${text}</a></div>`
+      : `<div class="fix">${text}</div>`;
+  }
   if (watch.status === "keyword_found" && watch.match) {
     const tags = (watch.match.tags || []).join(", ");
     extra += `<div class="excerpt">${highlight(watch.match.excerpt, watch.match.text)}</div>`;
@@ -315,6 +328,8 @@ export const STYLE = `
   .link { color: var(--secondary-text-color); flex: none; }
   .link:hover { color: var(--primary-color); }
   .empty { color: var(--secondary-text-color); padding: 8px 0; }
+  .fix { margin-top: 4px; font-size: 0.875em; font-weight: 500; color: #8250df; }
+  .fix a { color: inherit; }
 `;
 
 function userLanguage(hass) {

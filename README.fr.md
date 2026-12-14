@@ -32,6 +32,9 @@ dépôts entiers de votre compte.
 - Une carte Lovelace, chargée par l'intégration : une ligne par veille, un état
   en couleur, la consigne tant qu'un changement est à faire, et un bouton
   **Vu**.
+- Pour un ticket résolu, la première version qui contient sa correction.
+- Une entité `update` pour les versions de ce que vous utilisez, et des actions
+  pour ajouter une veille ou lire des notes de version depuis un script.
 - Notification par l'action de votre choix (script, Telegram…) avec les
   variables `title`, `message` et `url`, ou par des entités `notify`.
 - Anglais et français.
@@ -46,8 +49,7 @@ toutes les options, les entités, les événements et des exemples.
 
 ## Feuille de route
 
-- 0.3 : entité `update`, actions `add_watch` et `get_release_notes`, première
-  version qui contient la correction d'un ticket.
+- Plus tard : images de conteneurs (Docker Hub, GHCR) par étiquette, discussions GitHub.
 
 Veille GitHub n'est pas affiliée à GitHub. GitHub est une marque de GitHub, Inc.
 

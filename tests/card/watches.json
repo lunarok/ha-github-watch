@@ -19,7 +19,8 @@
     "changed_at": "2026-12-10T08:31:00+00:00", "acknowledged_at": "2026-12-11T08:00:00+00:00",
     "last_check": "2026-12-14T10:00:00+00:00", "tag": null, "previous_tag": null,
     "published_at": null, "title": "Detector crashes at startup",
-    "closed_at": "2026-12-10T08:30:00Z", "comments": 12, "match": null
+    "closed_at": "2026-12-10T08:30:00Z", "comments": 12, "match": null,
+    "fix": {"pull": 12, "pull_url": "https://github.com/octo-org/example/pull/12", "release": "v1.2", "release_url": "https://github.com/octo-org/example/releases/tag/v1.2"}
   },
   {
     "id": "w-yolo", "entry_id": "entry1", "type": "keyword", "name": "YOLO",
@@ -45,7 +46,7 @@
     "changed_at": null, "acknowledged_at": null,
     "last_check": "2026-12-14T10:00:00+00:00", "tag": null, "previous_tag": null,
     "published_at": null, "title": "Fix the detector", "closed_at": "2026-12-01T08:00:00Z",
-    "comments": 2, "match": null
+    "comments": 2, "match": null, "fix": {"pull": 9, "pull_url": null, "release": null, "release_url": null}
   },
   {
     "id": "w-docs", "entry_id": "entry1", "type": "issue", "name": "Docs",

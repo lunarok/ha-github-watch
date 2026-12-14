@@ -74,6 +74,8 @@ def _issue_attributes(coordinator: WatchCoordinator, data: dict[str, Any]) -> di
         "repository": coordinator.config[CONF_REPOSITORY],
         "number": coordinator.config[CONF_NUMBER],
         "instruction": coordinator.config.get(CONF_INSTRUCTION) or None,
+        "fixed_by": (data.get("fix") or {}).get("url"),
+        "fixed_in": (data.get("fix") or {}).get("release"),
         **_follow_up(data),
     }
 
