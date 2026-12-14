@@ -251,6 +251,9 @@
           "case_sensitive": {
             "name": "Sensible à la casse"
           },
+          "changed_at": {
+            "name": "Changé le"
+          },
           "excerpt": {
             "name": "Extrait"
           },
@@ -265,6 +268,9 @@
           },
           "latest_release": {
             "name": "Dernière version"
+          },
+          "pending": {
+            "name": "À faire"
           },
           "regex": {
             "name": "Expression régulière"
@@ -294,6 +300,9 @@
           "open": "Ouvert"
         },
         "state_attributes": {
+          "changed_at": {
+            "name": "Changé le"
+          },
           "closed_at": {
             "name": "Fermé le"
           },
@@ -308,6 +317,9 @@
           },
           "number": {
             "name": "Numéro"
+          },
+          "pending": {
+            "name": "À faire"
           },
           "repository": {
             "name": "Dépôt"
@@ -329,8 +341,14 @@
       "latest_release": {
         "name": "Dernière version",
         "state_attributes": {
+          "changed_at": {
+            "name": "Changé le"
+          },
           "instruction": {
             "name": "Consigne"
+          },
+          "pending": {
+            "name": "À faire"
           },
           "prerelease": {
             "name": "Préversion"
@@ -423,6 +441,16 @@
     }
   },
   "services": {
+    "acknowledge": {
+      "name": "Marquer comme vu",
+      "description": "Marque le dernier changement des veilles comme vu : il n'est plus « à faire » dans la carte. Sans entité, toutes les veilles sont marquées.",
+      "fields": {
+        "entity_id": {
+          "name": "Entités",
+          "description": "Une entité quelconque des veilles à marquer."
+        }
+      }
+    },
     "refresh": {
       "description": "Vérifier maintenant des veilles sur GitHub. Sans entité, toutes les veilles sont vérifiées.",
       "fields": {

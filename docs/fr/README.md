@@ -98,12 +98,19 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 
 | Veille | Entité | État | Attributs |
 |---|---|---|---|
-| Version | `sensor` Dernière version | tag | nom de la version, lien, date de publication, préversion, version précédente, dépôt, consigne |
-| Ticket / PR | `sensor` État | `open`, `closed_completed`, `closed_not_planned`, `merged` (affichés traduits) | titre, lien, raison, date de fermeture, commentaires, étiquettes, dépôt, numéro, consigne |
+| Version | `sensor` Dernière version | tag | nom de la version, lien, date de publication, préversion, version précédente, dépôt, consigne, à faire, changé le |
+| Ticket / PR | `sensor` État | `open`, `closed_completed`, `closed_not_planned`, `merged` (affichés traduits) | titre, lien, raison, date de fermeture, commentaires, étiquettes, dépôt, numéro, consigne, à faire, changé le |
 | Ticket / PR | `sensor` Commentaires | nombre de commentaires | |
-| Mot-clé | `binary_sensor` Mot-clé trouvé | activé quand le mot-clé est dans les versions du dernier changement | version, extrait (200 caractères), lien, trouvé dans, dernière version, mots-clés ou expression, consigne |
+| Mot-clé | `binary_sensor` Mot-clé trouvé | activé quand le mot-clé est dans les versions du dernier changement | version, extrait (200 caractères), lien, trouvé dans, dernière version, mots-clés ou expression, consigne, à faire, changé le |
 | Toutes | `sensor` Dernière vérification (diagnostic) | date | |
 | Veille GitHub | `sensor` Requêtes GitHub restantes (diagnostic) | requêtes restantes | limite, remise à zéro, jeton, requêtes envoyées, non modifiées |
+
+**À faire** (`pending`) vaut `true` après un changement qui demande une action
+(nouvelle version, ticket fermé ou fusionné, mot-clé trouvé), jusqu'à ce qu'il
+soit marqué comme vu avec le bouton **Vu** de la carte ou l'action
+`github_watch.acknowledge`. Il est gardé après un redémarrage. **Changé le**
+(`changed_at`) est la date de ce changement. Un ticket rouvert n'est plus « à
+faire ».
 
 ## Notifications
 
@@ -179,6 +186,18 @@ vérifiées.
 
 ```yaml
 action: github_watch.refresh
+data:
+  entity_id: sensor.octo_org_example_derniere_version
+```
+
+### `github_watch.acknowledge`
+
+Marque le dernier changement des veilles comme vu, comme le bouton **Vu** de
+la carte : elles ne sont plus « à faire ». Sans entité, toutes les veilles
+sont marquées. N'importe quelle entité d'une veille la désigne.
+
+```yaml
+action: github_watch.acknowledge
 data:
   entity_id: sensor.octo_org_example_derniere_version
 ```

@@ -54,7 +54,13 @@ def _release_attributes(coordinator: WatchCoordinator, data: dict[str, Any]) -> 
         "previous_version": data.get("previous_tag"),
         "repository": coordinator.config[CONF_REPOSITORY],
         "instruction": coordinator.config.get(CONF_INSTRUCTION) or None,
+        **_follow_up(data),
     }
+
+
+def _follow_up(data: dict[str, Any]) -> dict[str, Any]:
+    """Whether the last change is still to do, and when it happened."""
+    return {"pending": bool(data.get("pending")), "changed_at": data.get("changed_at")}
 
 
 def _issue_attributes(coordinator: WatchCoordinator, data: dict[str, Any]) -> dict[str, Any]:
@@ -68,6 +74,7 @@ def _issue_attributes(coordinator: WatchCoordinator, data: dict[str, Any]) -> di
         "repository": coordinator.config[CONF_REPOSITORY],
         "number": coordinator.config[CONF_NUMBER],
         "instruction": coordinator.config.get(CONF_INSTRUCTION) or None,
+        **_follow_up(data),
     }
 
 

@@ -251,6 +251,9 @@
           "case_sensitive": {
             "name": "Case sensitive"
           },
+          "changed_at": {
+            "name": "Changed at"
+          },
           "excerpt": {
             "name": "Excerpt"
           },
@@ -265,6 +268,9 @@
           },
           "latest_release": {
             "name": "Latest release"
+          },
+          "pending": {
+            "name": "To do"
           },
           "regex": {
             "name": "Regular expression"
@@ -294,6 +300,9 @@
           "open": "Open"
         },
         "state_attributes": {
+          "changed_at": {
+            "name": "Changed at"
+          },
           "closed_at": {
             "name": "Closed at"
           },
@@ -308,6 +317,9 @@
           },
           "number": {
             "name": "Number"
+          },
+          "pending": {
+            "name": "To do"
           },
           "repository": {
             "name": "Repository"
@@ -329,8 +341,14 @@
       "latest_release": {
         "name": "Latest release",
         "state_attributes": {
+          "changed_at": {
+            "name": "Changed at"
+          },
           "instruction": {
             "name": "Instruction"
+          },
+          "pending": {
+            "name": "To do"
           },
           "prerelease": {
             "name": "Pre-release"
@@ -423,6 +441,16 @@
     }
   },
   "services": {
+    "acknowledge": {
+      "name": "Acknowledge",
+      "description": "Mark the last change of watches as seen: it is no longer \"to do\" in the card. Without an entity, every watch is acknowledged.",
+      "fields": {
+        "entity_id": {
+          "name": "Entities",
+          "description": "Any entity of the watches to acknowledge."
+        }
+      }
+    },
     "refresh": {
       "description": "Check watches on GitHub now. Without an entity, every watch is checked.",
       "fields": {

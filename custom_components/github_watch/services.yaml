@@ -6,3 +6,12 @@ refresh:
         entity:
           integration: github_watch
           multiple: true
+
+acknowledge:
+  fields:
+    entity_id:
+      required: false
+      selector:
+        entity:
+          integration: github_watch
+          multiple: true

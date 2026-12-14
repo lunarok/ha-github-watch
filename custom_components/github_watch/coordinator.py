@@ -20,6 +20,7 @@ from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -53,6 +54,7 @@ from .const import (
     ISSUE_CLOSED_NOT_PLANNED,
     ISSUE_MERGED,
     ISSUE_OPEN,
+    SIGNAL_WATCHES_UPDATED,
     SUBENTRY_ISSUE,
     SUBENTRY_KEYWORD,
 )
@@ -144,6 +146,11 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _issue_id(self) -> str:
         return f"watch_not_found_{self.subentry.subentry_id}"
 
+    @property
+    def pending(self) -> bool:
+        """Whether a change is still to be acknowledged ("Seen" in the card)."""
+        return bool((self.data or {}).get("pending"))
+
     # ------------------------------------------------------------------
     # Startup
     # ------------------------------------------------------------------
@@ -172,6 +179,29 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # The coordinator applies ``_retry_after`` once, to the next check.
             self._retry_after, self._first_check_in = self._first_check_in, None
         super()._schedule_refresh()
+
+    @override
+    def async_update_listeners(self) -> None:
+        """Update the entities, and tell the cards that a watch changed."""
+        super().async_update_listeners()
+        async_dispatcher_send(self.hass, SIGNAL_WATCHES_UPDATED)
+
+    # ------------------------------------------------------------------
+    # Acknowledgement
+    # ------------------------------------------------------------------
+
+    def acknowledge(self) -> bool:
+        """Mark the last change as seen; return whether it was still to do."""
+        state = self.store.get(self.subentry.subentry_id)
+        if not state or not state.get("pending"):
+            return False
+        state["pending"] = False
+        state["acknowledged_at"] = dt_util.utcnow().isoformat()
+        self.store.set(self.subentry.subentry_id, state)
+        # Not ``async_set_updated_data``: it would push the next check away.
+        self.data = state
+        self.async_update_listeners()
+        return True
 
     # ------------------------------------------------------------------
     # Update
