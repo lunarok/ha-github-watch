@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -20,6 +22,7 @@ from pytest_homeassistant_custom_component.components.diagnostics import (
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
+from custom_components.github_watch.card import async_register_card
 from custom_components.github_watch.const import DOMAIN
 
 from .conftest import issue, release, watch
@@ -129,3 +132,26 @@ async def test_diagnostics(
     assert diagnostics["client"]["token"] is True
     assert diagnostics["watches"][0]["state"]["tag"] == "v1.0"
     assert diagnostics["notifier"]["action"] is True
+
+
+async def test_card_registered(hass: HomeAssistant) -> None:
+    """The card is served at a URL with its hash and loaded as a module."""
+    hass.config.components.add("frontend")
+    http = SimpleNamespace(async_register_static_paths=AsyncMock())
+    with (
+        patch.object(hass, "http", http, create=True),
+        patch("custom_components.github_watch.card.add_extra_js_url") as add_url,
+    ):
+        url = await async_register_card(hass)
+    assert url is not None
+    assert url.startswith("/github_watch_static/")
+    assert url.endswith("/github-watch-card.js")
+    add_url.assert_called_once_with(hass, url)
+    config = http.async_register_static_paths.call_args.args[0][0]
+    assert config.url_path == url
+    assert config.path.endswith("frontend/github-watch-card.js")
+
+
+async def test_card_without_frontend(hass: HomeAssistant) -> None:
+    """Without a frontend, nothing is registered."""
+    assert await async_register_card(hass) is None

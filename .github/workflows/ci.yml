@@ -80,6 +80,16 @@ jobs:
       - run: pip install -r requirements_test.txt
       - run: python -m pytest -q --cov --cov-report=term-missing
 
+  card:
+    name: Card
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --version
+      - run: node --check custom_components/github_watch/frontend/github-watch-card.js
+      - run: node --test tests/card/card.test.js
+
   hassfest:
     name: Hassfest
     if: github.event.action != 'edited'

@@ -204,9 +204,53 @@ data:
 
 ## Carte Lovelace
 
-La carte Veille GitHub (une ligne par veille, consigne, bouton « Vu ») arrive
-avec la version 0.2. L'état dont elle aura besoin est déjà gardé par
-l'intégration.
+L'intégration charge elle-même sa carte : aucune ressource à ajouter. Après
+l'installation ou une mise à jour, rechargez une fois la page du navigateur.
+
+**Modifier le tableau de bord > Ajouter une carte > Veille GitHub.** Toutes
+les options sont dans l'éditeur visuel. En YAML :
+
+```yaml
+type: custom:github-watch-card
+title: Veille GitHub
+only_pending: false
+max_items: 10
+filter:
+  - release
+  - issue
+```
+
+| Option | Description |
+|---|---|
+| `title` | Titre de la carte. Vide : pas de titre. Par défaut : *Veille GitHub*. |
+| `entry` | ID de l'entrée Veille GitHub. Facultatif : il n'y a qu'une entrée. |
+| `filter` | Types affichés : `release`, `issue`, `pull`, `keyword`. Par défaut : tous. |
+| `only_pending` | Seulement les veilles avec un changement à faire. Par défaut : `false`. |
+| `max_items` | Nombre maximum de veilles affichées. Par défaut : toutes. |
+
+Chaque ligne montre le type de la veille, son nom (qui ouvre l'entité), le
+dépôt, l'état sous forme de badge, la date du dernier changement et un lien
+vers GitHub. Les lignes sont triées par dernier changement, le plus récent en
+haut.
+
+| Badge | Quand |
+|---|---|
+| Nouvelle version (bleu) | une version est sortie et n'a pas encore été vue |
+| Version (gris) | la dernière version, déjà vue |
+| Ouvert (vert) | le ticket ou la pull request est ouvert |
+| Résolu (violet) / Fusionnée (violet) | fermé comme résolu, ou fusionnée |
+| Non retenu (gris) | fermé comme non retenu, ou pull request fermée sans fusion |
+| Mot-clé trouvé (orange) / Absent (gris) | mot-clé dans les dernières versions vérifiées |
+| Indisponible (gris) | la veille n'a pas pu être vérifiée |
+
+Tant qu'un changement est **à faire** (nouvelle version, ticket résolu ou
+fermé, mot-clé trouvé), la consigne de la veille est affichée dessous, avec un
+bouton **Vu**. **Vu** marque le changement comme vu (comme l'action
+`github_watch.acknowledge`) : la ligne reste, sans la consigne. L'extrait d'un
+mot-clé trouvé est affiché avec le mot-clé surligné.
+
+La carte suit le thème (clair ou sombre) et la langue (anglais ou français) de
+votre profil, et s'adapte à un écran de téléphone.
 
 ## Limite de GitHub et jeton
 

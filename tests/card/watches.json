@@ -1,0 +1,70 @@
+[
+  {
+    "id": "w-model", "entry_id": "entry1", "type": "release", "name": "Model",
+    "repository": "octo-org/example", "number": null,
+    "url": "https://github.com/octo-org/example/releases/tag/v1.1",
+    "instruction": "Compare before upgrading", "entity_id": "sensor.model_latest_release",
+    "available": true, "status": "new_release", "pending": true,
+    "changed_at": "2026-12-12T10:00:00+00:00", "acknowledged_at": null,
+    "last_check": "2026-12-14T10:00:00+00:00", "tag": "v1.1", "previous_tag": "v1.0",
+    "published_at": "2026-12-12T09:00:00Z", "title": null, "closed_at": null,
+    "comments": null, "match": null
+  },
+  {
+    "id": "w-crash", "entry_id": "entry1", "type": "issue", "name": "Crash",
+    "repository": "octo-org/example", "number": 7,
+    "url": "https://github.com/octo-org/example/issues/7",
+    "instruction": "Switch the image back to latest", "entity_id": "sensor.crash_state",
+    "available": true, "status": "closed_completed", "pending": false,
+    "changed_at": "2026-12-10T08:31:00+00:00", "acknowledged_at": "2026-12-11T08:00:00+00:00",
+    "last_check": "2026-12-14T10:00:00+00:00", "tag": null, "previous_tag": null,
+    "published_at": null, "title": "Detector crashes at startup",
+    "closed_at": "2026-12-10T08:30:00Z", "comments": 12, "match": null
+  },
+  {
+    "id": "w-yolo", "entry_id": "entry1", "type": "keyword", "name": "YOLO",
+    "repository": "octo-org/example", "number": null,
+    "url": "https://github.com/octo-org/example/releases/tag/v1.1",
+    "instruction": null, "entity_id": "binary_sensor.yolo_keyword_found",
+    "available": true, "status": "keyword_found", "pending": true,
+    "changed_at": "2026-12-13T10:00:00+00:00", "acknowledged_at": null,
+    "last_check": "2026-12-14T10:00:00+00:00", "tag": "v1.1", "previous_tag": "v1.0",
+    "published_at": "2026-12-12T09:00:00Z", "title": null, "closed_at": null, "comments": null,
+    "match": {
+      "tag": "v1.1", "text": "YOLO model for the Coral",
+      "excerpt": "Adds a YOLO model for the Coral TPU.",
+      "url": "https://github.com/octo-org/example/releases/tag/v1.1", "tags": ["v1.1"]
+    }
+  },
+  {
+    "id": "w-pr", "entry_id": "entry1", "type": "pull", "name": "Fix PR",
+    "repository": "octo-org/example", "number": 9,
+    "url": "https://github.com/octo-org/example/pull/9",
+    "instruction": null, "entity_id": "sensor.fix_pr_state",
+    "available": true, "status": "merged", "pending": false,
+    "changed_at": null, "acknowledged_at": null,
+    "last_check": "2026-12-14T10:00:00+00:00", "tag": null, "previous_tag": null,
+    "published_at": null, "title": "Fix the detector", "closed_at": "2026-12-01T08:00:00Z",
+    "comments": 2, "match": null
+  },
+  {
+    "id": "w-docs", "entry_id": "entry1", "type": "issue", "name": "Docs",
+    "repository": "octo-org/example", "number": 3,
+    "url": "https://github.com/octo-org/example/issues/3",
+    "instruction": null, "entity_id": "sensor.docs_state",
+    "available": true, "status": "closed_not_planned", "pending": false,
+    "changed_at": null, "acknowledged_at": null,
+    "last_check": "2026-12-14T10:00:00+00:00", "tag": null, "previous_tag": null,
+    "published_at": null, "title": "Better docs", "closed_at": null, "comments": 0, "match": null
+  },
+  {
+    "id": "w-broken", "entry_id": "entry1", "type": "release", "name": "Broken",
+    "repository": "octo-org/gone", "number": null,
+    "url": "https://github.com/octo-org/gone/releases",
+    "instruction": null, "entity_id": null,
+    "available": false, "status": null, "pending": false,
+    "changed_at": null, "acknowledged_at": null, "last_check": null, "tag": null,
+    "previous_tag": null, "published_at": null, "title": null, "closed_at": null,
+    "comments": null, "match": null
+  }
+]

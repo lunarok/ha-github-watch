@@ -27,6 +27,8 @@ whole repositories of your account.
   per hour), with conditional requests that do not count when nothing changed.
   An optional read-only token raises the limit to 5,000.
 - Sensors, binary sensors and one device per watch; events for automations.
+- A Lovelace card, loaded by the integration: one line per watch, a coloured
+  state, the instruction while a change is to do, and a **Seen** button.
 - Notification through any action of yours (script, Telegram…) with the
   variables `title`, `message` and `url`, or through `notify` entities.
 - English and French.
@@ -41,7 +43,6 @@ entities, the events and examples.
 
 ## Roadmap
 
-- 0.2: Lovelace card with the instructions and a "Seen" button.
 - 0.3: `update` entity, `add_watch` and `get_release_notes` actions, first
   release that contains the fix of an issue.
 
