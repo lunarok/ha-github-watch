@@ -95,6 +95,23 @@ async def _async_check_token(hass: HomeAssistant, token: str | None) -> str | No
     return None
 
 
+DOCS_URL = "https://github.com/lunarok/ha-github-watch/blob/main/docs/{lang}/README.md"
+ANCHORS = {
+    "en": {"token_url": "github-rate-limit-and-token", "regex_url": "keyword-in-release-notes"},
+    "fr": {
+        "token_url": "limite-de-github-et-jeton",
+        "regex_url": "mot-clé-dans-les-notes-de-version",
+    },
+}
+
+
+def _doc_links(hass: HomeAssistant) -> dict[str, str]:
+    """Links to the documentation, in the language of Home Assistant."""
+    lang = "fr" if (hass.config.language or "").lower().startswith("fr") else "en"
+    docs = DOCS_URL.format(lang=lang)
+    return {"docs_url": docs} | {key: f"{docs}#{anchor}" for key, anchor in ANCHORS[lang].items()}
+
+
 def _suggested(values: Mapping[str, Any], key: str) -> dict[str, Any] | None:
     value = values.get(key)
     return {"suggested_value": value} if value not in (None, "", []) else None
@@ -151,6 +168,7 @@ class GitHubWatchConfigFlow(ConfigFlow, domain=DOMAIN):
                 }
             ),
             errors=errors,
+            description_placeholders=_doc_links(self.hass),
         )
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
@@ -187,6 +205,7 @@ class GitHubWatchConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id=step_id,
             data_schema=vol.Schema({vol.Optional(CONF_TOKEN): TOKEN_SELECTOR}),
             errors=errors,
+            description_placeholders=_doc_links(self.hass),
         )
 
     @staticmethod
@@ -303,7 +322,7 @@ class _WatchFlow(ConfigSubentryFlow):
     ) -> SubentryFlowResult | tuple[dict[str, Any], str, str]:
         """Validate the form, or show it again."""
         errors: dict[str, str] = {}
-        self._placeholders = {"reset": "", "test_result": ""}
+        self._placeholders = {"reset": "", "test_result": "", **_doc_links(self.hass)}
         values: Mapping[str, Any] = current
         if user_input is not None:
             values = user_input

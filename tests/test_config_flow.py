@@ -41,6 +41,9 @@ async def test_create_entry_without_token(hass: HomeAssistant) -> None:
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
     assert result["type"] is FlowResultType.FORM
+    assert result["description_placeholders"]["token_url"].endswith(
+        "/docs/en/README.md#github-rate-limit-and-token"
+    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_NOTIFY_ENABLED: True, CONF_NOTIFY_ACTION: NOTIFY_ACTION}
     )
@@ -262,10 +265,12 @@ async def test_issue_watch(
 async def test_keyword_watch(
     hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
+    hass.config.language = "fr"
     aioclient_mock.get(REPO_URL, json={"full_name": "octo-org/example"})
     result = await _start(hass, entry, "keyword")
     base = {"repository": "octo-org/example", "interval": 12}
 
+    assert "/docs/fr/README.md#mot-cl" in result["description_placeholders"]["regex_url"]
     result = await _submit(hass, result, base)
     assert result["errors"] == {"base": "no_keyword"}
 
