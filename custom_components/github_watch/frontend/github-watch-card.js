@@ -28,6 +28,7 @@ export const STRINGS = {
     open_link: "Open",
     found_in: "Found in {tags}",
     previous: "previous: {tag}",
+    installed: "installed: {version}",
     fixed_in: "Fixed in {tag}",
     fixed_by: "Fixed by #{pull}, not released yet",
     status: {
@@ -71,6 +72,7 @@ export const STRINGS = {
     open_link: "Ouvrir",
     found_in: "Trouvé dans {tags}",
     previous: "précédente : {tag}",
+    installed: "installée : {version}",
     fixed_in: "Corrigé dans {tag}",
     fixed_by: "Corrigé par #{pull}, pas encore publié",
     status: {
@@ -222,6 +224,9 @@ function details(watch, t) {
     if (watch.tag) parts.push(watch.tag);
     if ((watch.type === "release" || watch.type === "image") && watch.pending && watch.previous_tag) {
       parts.push(format(t.previous, { tag: watch.previous_tag }));
+    }
+    if (watch.update_available && watch.installed) {
+      parts.push(format(t.installed, { version: watch.installed }));
     }
   }
   return parts.map(escapeHtml).join(" · ");

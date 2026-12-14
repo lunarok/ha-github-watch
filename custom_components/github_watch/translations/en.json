@@ -272,6 +272,7 @@
         "reconfigure": {
           "data": {
             "image": "Image",
+            "installed_entity": "Entity of the installed image",
             "instruction": "Instruction",
             "interval": "Check every",
             "name": "Name",
@@ -280,6 +281,7 @@
           },
           "data_description": {
             "image": "Image and tag, for example ghcr.io/home-assistant/home-assistant:stable or nginx:latest. Without a tag: latest.",
+            "installed_entity": "Optional. An entity that tells which image runs, for example the update entity of the Portainer integration (its digest is shown as a version), or a sensor whose state is the version. An Update entity then compares it with the published image.",
             "instruction": "What to do when this watch changes. It is added to the notification and the events.",
             "interval": "Hours between two checks. Checks use the registry, not the GitHub rate limit.",
             "name": "Name of the watch. Empty: the image.",
@@ -292,6 +294,7 @@
         "user": {
           "data": {
             "image": "Image",
+            "installed_entity": "Entity of the installed image",
             "instruction": "Instruction",
             "interval": "Check every",
             "name": "Name",
@@ -300,6 +303,7 @@
           },
           "data_description": {
             "image": "Image and tag, for example ghcr.io/home-assistant/home-assistant:stable or nginx:latest. Without a tag: latest.",
+            "installed_entity": "Optional. An entity that tells which image runs, for example the update entity of the Portainer integration (its digest is shown as a version), or a sensor whose state is the version. An Update entity then compares it with the published image.",
             "instruction": "What to do when this watch changes. It is added to the notification and the events.",
             "interval": "Hours between two checks. Checks use the registry, not the GitHub rate limit.",
             "name": "Name of the watch. Empty: the image.",
@@ -505,6 +509,20 @@
       }
     },
     "update": {
+      "image_update": {
+        "name": "Image update",
+        "state_attributes": {
+          "image": {
+            "name": "Image"
+          },
+          "installed_from": {
+            "name": "Installed version from"
+          },
+          "repository": {
+            "name": "Repository"
+          }
+        }
+      },
       "release_update": {
         "name": "Update",
         "state_attributes": {
@@ -637,7 +655,7 @@
         },
         "installed_entity": {
           "name": "Entity of the installed version",
-          "description": "Entity whose state is the version you run (release)."
+          "description": "Entity whose state is the version you run (release), or that tells which image runs, such as a Portainer update entity (image)."
         },
         "installed_version": {
           "name": "Installed version",

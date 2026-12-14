@@ -114,6 +114,7 @@ yolo[^\n]{0,120}(coral|edge ?tpu)|(coral|edge ?tpu)[^\n]{0,120}yolo
 |---|---|
 | Image | Image and tag, as `docker pull` takes them: `nginx`, `octo-org/example:lts`, `ghcr.io/octo-org/example:stable`. Without a tag: `latest`. A digest (`@sha256:...`) is refused: it never changes. |
 | Source repository | Optional. The GitHub repository whose releases match the image. Empty: the one the image declares, if any. |
+| Entity of the installed image | Optional. An entity that tells which image runs: the update entity of the Portainer integration (its installed version is a short digest), or a sensor whose state is the version. The watch then has an **Update** entity. |
 
 The watch follows the image published under the tag on Docker Hub, GitHub
 (`ghcr.io`) or any other public registry (OCI Distribution API, anonymous
@@ -137,8 +138,23 @@ Good to know: the source declared by some images is the repository that
 *packages* them (for example the official images of Docker Hub), not the one
 of the application. Give the **Source repository** then, so that the link and
 `github_watch.get_release_notes` point to the right releases. Private images
-are not supported. GitHub Watch reads registries only: it does not know which
-image runs on your host, and does not update containers.
+are not supported.
+
+**Installed image.** GitHub Watch reads registries only: it does not see your
+host. With an **Entity of the installed image**, the watch has an **Image
+update** entity, listed by the "Updates" card of Home Assistant:
+
+- The update entity of the [Portainer integration](https://www.home-assistant.io/integrations/portainer/)
+  gives the digest of the image that runs (`sha256:0123456789ab`). It is the
+  digest the registry publishes for the tag, so the watch shows it as the
+  version it was published as (it keeps the versions of the last 20 digests
+  it saw). A digest it never saw stays a digest.
+- A digest different from the published one is an update; versions are
+  compared as for a release watch.
+- **Release notes** opens the notes of the GitHub release of the published
+  version (tag `1.2.0` or `v1.2.0`), when the repository is known.
+- The entity does not install anything: update the container with Portainer
+  or your usual tool.
 
 ## Entities
 
@@ -146,6 +162,7 @@ image runs on your host, and does not update containers.
 |---|---|---|---|
 | Release | `sensor` Latest release | tag | release name, link, published at, pre-release, previous version, repository, instruction, to do, changed at |
 | Issue / PR | `sensor` State | `open`, `closed_completed`, `closed_not_planned`, `merged` | title, link, reason, closed at, comments, labels, repository, number, instruction, fixed by, fixed in, to do, changed at |
+| Image, with the entity of the installed image | `update` Image update | on when the installed image is not the published one | installed and published version, link, image, repository; release notes |
 | Release, with an installed version | `update` Update | on when the latest release is newer than the installed version | installed and latest version, release link, repository |
 | Issue / PR | `sensor` Comments | number of comments | |
 | Keyword | `binary_sensor` Keyword found | on when the keyword is in the releases of the last change | version, excerpt (200 characters), link, found in, latest release, keywords or expression, instruction, to do, changed at |
@@ -265,6 +282,7 @@ of the integration page (the repository or the issue must exist). It returns
 | `case_sensitive` | keyword | Default `false`. |
 | `include_prereleases` | release, keyword | Default `false`. |
 | `installed_version` / `installed_entity` | release | Installed version, or its entity (see above). |
+| `installed_entity` | image | Entity of the installed image (see above). |
 | `name`, `instruction`, `notify`, `interval` | all | As in the form. |
 
 ```yaml
@@ -386,9 +404,9 @@ notification per watch. Both can be used together.
 public repositories and public images.
 
 **Does it update my containers?** No. An image watch tells you that a new
-image is published and its version. To know which image runs and to update
-it, use a tool that sees your host, such as the Portainer integration of Home
-Assistant.
+image is published and its version. To update a container, use a tool that
+sees your host, such as Portainer; give its update entity to the watch to see
+the installed version (see "Installed image").
 
 **Does the integration write anything on GitHub?** No, it only reads.
 

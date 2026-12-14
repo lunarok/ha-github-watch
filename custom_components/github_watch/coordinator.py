@@ -79,6 +79,8 @@ _LOGGER = logging.getLogger(__name__)
 RELEASES_PER_PAGE = 20
 # Most releases listed in an event or a notification.
 MAX_LISTED = 10
+# Digests of an image whose version is kept.
+HISTORY = 20
 
 
 def issue_state(issue: dict[str, Any], merged: bool | None) -> str:
@@ -637,6 +639,10 @@ class WatchCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self._use_source(state)
         state["url"] = self.image_url
+        # Versions of the last digests: the installed digest (read from an
+        # entity, for example Portainer) is shown as its version.
+        history = [item for item in state.get("history") or [] if item.get("digest") != digest]
+        state["history"] = [{"digest": digest, "version": info.version}, *history][:HISTORY]
         if previous is None or old_digest is None:
             return state
         state.update(

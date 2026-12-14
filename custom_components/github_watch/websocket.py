@@ -85,6 +85,11 @@ def watch_summary(hass: HomeAssistant, coordinator: WatchCoordinator) -> dict[st
     entity_id = er.async_get(hass).async_get_entity_id(
         domain, DOMAIN, f"{subentry.subentry_id}_{key}"
     )
+    update_key = "image_update" if coordinator.kind == SUBENTRY_IMAGE else "release_update"
+    update_id = er.async_get(hass).async_get_entity_id(
+        "update", DOMAIN, f"{subentry.subentry_id}_{update_key}"
+    )
+    update_state = hass.states.get(update_id) if update_id else None
     match = data.get("match")
     if kind in ("issue", "pull"):
         url = data.get("url") or coordinator.url
@@ -119,6 +124,8 @@ def watch_summary(hass: HomeAssistant, coordinator: WatchCoordinator) -> dict[st
         "title": data.get("title"),
         "closed_at": data.get("closed_at"),
         "comments": data.get("comments"),
+        "installed": update_state.attributes.get("installed_version") if update_state else None,
+        "update_available": update_state.state == "on" if update_state else None,
         "match": dict(match) if match else None,
         "fix": _fix(data.get("fix")),
     }

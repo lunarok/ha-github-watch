@@ -272,6 +272,7 @@
         "reconfigure": {
           "data": {
             "image": "Image",
+            "installed_entity": "Entité de l'image installée",
             "instruction": "Consigne",
             "interval": "Vérifier toutes les",
             "name": "Nom",
@@ -280,6 +281,7 @@
           },
           "data_description": {
             "image": "Image et étiquette, par exemple ghcr.io/home-assistant/home-assistant:stable ou nginx:latest. Sans étiquette : latest.",
+            "installed_entity": "Facultatif. Une entité qui dit quelle image tourne, par exemple l'entité de mise à jour de l'intégration Portainer (son digest est affiché comme une version), ou un capteur dont l'état est la version. Une entité Mise à jour la compare alors à l'image publiée.",
             "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
             "interval": "Heures entre deux vérifications. Elles interrogent le registre, pas la limite de requêtes de GitHub.",
             "name": "Nom de la veille. Vide : l'image.",
@@ -292,6 +294,7 @@
         "user": {
           "data": {
             "image": "Image",
+            "installed_entity": "Entité de l'image installée",
             "instruction": "Consigne",
             "interval": "Vérifier toutes les",
             "name": "Nom",
@@ -300,6 +303,7 @@
           },
           "data_description": {
             "image": "Image et étiquette, par exemple ghcr.io/home-assistant/home-assistant:stable ou nginx:latest. Sans étiquette : latest.",
+            "installed_entity": "Facultatif. Une entité qui dit quelle image tourne, par exemple l'entité de mise à jour de l'intégration Portainer (son digest est affiché comme une version), ou un capteur dont l'état est la version. Une entité Mise à jour la compare alors à l'image publiée.",
             "instruction": "Ce qu'il faudra faire quand cette veille change. Elle est ajoutée à la notification et aux événements.",
             "interval": "Heures entre deux vérifications. Elles interrogent le registre, pas la limite de requêtes de GitHub.",
             "name": "Nom de la veille. Vide : l'image.",
@@ -505,6 +509,20 @@
       }
     },
     "update": {
+      "image_update": {
+        "name": "Mise à jour de l'image",
+        "state_attributes": {
+          "image": {
+            "name": "Image"
+          },
+          "installed_from": {
+            "name": "Version installée lue dans"
+          },
+          "repository": {
+            "name": "Dépôt"
+          }
+        }
+      },
       "release_update": {
         "name": "Mise à jour",
         "state_attributes": {
@@ -637,7 +655,7 @@
         },
         "installed_entity": {
           "name": "Entité de la version installée",
-          "description": "Entité dont l'état est la version utilisée (version)."
+          "description": "Entité dont l'état est la version utilisée (version), ou qui dit quelle image tourne, comme une entité de mise à jour Portainer (image)."
         },
         "installed_version": {
           "name": "Version installée",

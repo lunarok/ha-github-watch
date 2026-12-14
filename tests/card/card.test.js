@@ -141,3 +141,25 @@ test("image watch: image, version, previous version and badge", () => {
   assert.match(fr, /<span class="badge image">Image<\/span>/);
   assert.deepEqual(normalizeConfig({ filter: ["image"] }), { filter: ["image"] });
 });
+
+test("installed version shown while an update is available", () => {
+  const watch = {
+    id: "w-img",
+    entry_id: "entry1",
+    type: "image",
+    name: "Web",
+    image: "nginx:latest",
+    available: true,
+    status: "image",
+    pending: false,
+    tag: "1.27.3",
+    installed: "1.27.2",
+    update_available: true,
+  };
+  assert.match(renderContent([watch], {}, "en"), /1\.27\.3 · installed: 1\.27\.2/);
+  assert.match(renderContent([watch], {}, "fr"), /installée : 1\.27\.2/);
+  assert.doesNotMatch(
+    renderContent([{ ...watch, update_available: false }], {}, "en"),
+    /installed:/,
+  );
+});
