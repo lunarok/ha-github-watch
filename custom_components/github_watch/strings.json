@@ -1,0 +1,13 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "GitHub Watch is already set up: add a watch to the existing entry."
+    },
+    "step": {
+      "user": {
+        "description": "Set up GitHub Watch.",
+        "title": "GitHub Watch"
+      }
+    }
+  }
+}

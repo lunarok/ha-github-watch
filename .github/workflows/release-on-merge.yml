@@ -1,0 +1,70 @@
+name: Release on merge
+
+# Every pull request merged into main is a release: the version comes from
+# manifest.json (the CI makes sure it was bumped), the notes from the
+# "English" and "Français" sections of the pull request.
+#
+# A release created with the GITHUB_TOKEN does not start the workflows that
+# listen to "release: published", so the release workflow is called directly
+# (workflow_call). No personal access token is needed.
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: Tag and draft release
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          fetch-tags: true
+      - id: version
+        name: Read the version
+        run: |
+          tag="v$(jq -r .version custom_components/github_watch/manifest.json)"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::error::Tag $tag already exists: the version of manifest.json was not bumped"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Write the notes
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 .github/scripts/pr_text.py notes > "$RUNNER_TEMP/notes.md"
+      - name: Create the tag and the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          args=(--draft --target "$SHA" --title "GitHub Watch $TAG" --notes-file "$RUNNER_TEMP/notes.md")
+          case "$TAG" in *-*) args+=(--prerelease) ;; esac
+          git tag "$TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" "${args[@]}"
+
+  release:
+    name: Build and publish
+    needs: draft
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.draft.outputs.tag }}
+    permissions:
+      contents: write

@@ -1,0 +1,50 @@
+[project]
+name = "ha-github-watch"
+description = "Home Assistant integration that watches GitHub releases, issues, pull requests and keywords in release notes"
+requires-python = ">=3.14"
+license = "GPL-3.0-or-later"
+dynamic = ["version"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["custom_components/github_watch"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+  "B",    # bugbear
+  "C4",   # comprehensions
+  "D",    # docstrings
+  "E",    # pycodestyle errors
+  "F",    # pyflakes
+  "I",    # isort
+  "PL",   # pylint
+  "RUF",  # ruff
+  "SIM",  # simplify
+  "UP",   # pyupgrade
+  "W",    # pycodestyle warnings
+]
+ignore = [
+  "D202",
+  "D203",
+  "D213",
+  "PLR0911",
+  "PLR0912",
+  "PLR0913",
+  "PLR2004",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "PLR0915"]
+".github/scripts/**" = ["D"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components"]
+combine-as-imports = true
