@@ -47,3 +47,19 @@ MAX_INTERVAL: Final = 168.0
 
 # Characters kept around a keyword found in release notes.
 EXCERPT_LENGTH: Final = 200
+
+# Events.
+EVENT_NEW_RELEASE: Final = f"{DOMAIN}_new_release"
+EVENT_ISSUE_CLOSED: Final = f"{DOMAIN}_issue_closed"
+EVENT_ISSUE_REOPENED: Final = f"{DOMAIN}_issue_reopened"
+EVENT_KEYWORD_FOUND: Final = f"{DOMAIN}_keyword_found"
+
+# States of an issue or pull request.
+ISSUE_OPEN: Final = "open"
+ISSUE_CLOSED_COMPLETED: Final = "closed_completed"
+ISSUE_CLOSED_NOT_PLANNED: Final = "closed_not_planned"
+ISSUE_MERGED: Final = "merged"
+ISSUE_STATES: Final = [ISSUE_OPEN, ISSUE_CLOSED_COMPLETED, ISSUE_CLOSED_NOT_PLANNED, ISSUE_MERGED]
+
+# Requests per hour allowed by GitHub without a token.
+ANONYMOUS_LIMIT: Final = 60

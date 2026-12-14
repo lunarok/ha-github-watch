@@ -243,12 +243,165 @@
       }
     }
   },
+  "entity": {
+    "binary_sensor": {
+      "keyword_found": {
+        "name": "Keyword found",
+        "state_attributes": {
+          "case_sensitive": {
+            "name": "Case sensitive"
+          },
+          "excerpt": {
+            "name": "Excerpt"
+          },
+          "found_in": {
+            "name": "Found in"
+          },
+          "instruction": {
+            "name": "Instruction"
+          },
+          "keywords": {
+            "name": "Keywords"
+          },
+          "latest_release": {
+            "name": "Latest release"
+          },
+          "regex": {
+            "name": "Regular expression"
+          },
+          "repository": {
+            "name": "Repository"
+          },
+          "url": {
+            "name": "Link"
+          },
+          "version": {
+            "name": "Version"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "comments": {
+        "name": "Comments"
+      },
+      "issue_state": {
+        "name": "State",
+        "state": {
+          "closed_completed": "Closed: completed",
+          "closed_not_planned": "Closed: not planned",
+          "merged": "Merged",
+          "open": "Open"
+        },
+        "state_attributes": {
+          "closed_at": {
+            "name": "Closed at"
+          },
+          "comments": {
+            "name": "Comments"
+          },
+          "instruction": {
+            "name": "Instruction"
+          },
+          "labels": {
+            "name": "Labels"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "repository": {
+            "name": "Repository"
+          },
+          "state_reason": {
+            "name": "Reason"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "url": {
+            "name": "Link"
+          }
+        }
+      },
+      "last_check": {
+        "name": "Last check"
+      },
+      "latest_release": {
+        "name": "Latest release",
+        "state_attributes": {
+          "instruction": {
+            "name": "Instruction"
+          },
+          "prerelease": {
+            "name": "Pre-release"
+          },
+          "previous_version": {
+            "name": "Previous version"
+          },
+          "published_at": {
+            "name": "Published at"
+          },
+          "release_name": {
+            "name": "Release name"
+          },
+          "repository": {
+            "name": "Repository"
+          },
+          "url": {
+            "name": "Link"
+          }
+        }
+      },
+      "rate_limit_remaining": {
+        "name": "GitHub requests left",
+        "state_attributes": {
+          "limit": {
+            "name": "Limit per hour"
+          },
+          "not_modified": {
+            "name": "Not modified (free)"
+          },
+          "requests": {
+            "name": "Requests sent"
+          },
+          "reset": {
+            "name": "Reset at"
+          },
+          "token": {
+            "name": "Token"
+          }
+        }
+      }
+    }
+  },
   "exceptions": {
     "cannot_connect": {
       "message": "Cannot reach GitHub: {error}"
     },
     "invalid_auth": {
       "message": "GitHub refused the token."
+    },
+    "not_a_watch": {
+      "message": "{entity_id} is not an entity of a GitHub watch."
+    },
+    "not_found": {
+      "message": "{watch} was not found on GitHub."
+    },
+    "not_loaded": {
+      "message": "GitHub Watch is not loaded."
+    },
+    "rate_limited": {
+      "message": "GitHub rate limit reached until {reset}."
+    }
+  },
+  "issues": {
+    "rate_limit_too_low": {
+      "description": "Your watches plan about {requests} requests per hour, and GitHub allows {limit} per hour without a token. Checks will be delayed. Add a read-only token (Reconfigure on the integration page), or check less often.",
+      "title": "GitHub Watch needs a token"
+    },
+    "watch_not_found": {
+      "description": "GitHub no longer finds {url}. It may have been deleted, renamed or made private. Change or delete the watch \"{watch}\" on the GitHub Watch integration page.",
+      "title": "Watch not found on GitHub: {watch}"
     }
   },
   "options": {
@@ -267,6 +420,18 @@
         "description": "How GitHub Watch notifies you when a watch changes.",
         "title": "Notification"
       }
+    }
+  },
+  "services": {
+    "refresh": {
+      "description": "Check watches on GitHub now. Without an entity, every watch is checked.",
+      "fields": {
+        "entity_id": {
+          "description": "Any entity of the watches to check.",
+          "name": "Entities"
+        }
+      },
+      "name": "Refresh"
     }
   }
 }
