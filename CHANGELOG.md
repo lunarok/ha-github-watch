@@ -7,6 +7,46 @@ Chaque version, de la plus récente à la plus ancienne, en anglais et en
 français. Ce fichier est mis à jour par le workflow de release à partir des
 notes de la pull request fusionnée.
 
+## v0.0.3 (2026-12-14)
+
+### English
+
+#### New
+
+- One device per watch, with its entities: **Latest release** (tag, with name, link, date, pre-release and previous version), **State** of an issue or pull request (`open`, `closed_completed`, `closed_not_planned`, `merged`, translated) and its **Comments**, **Keyword found** (version, 200-character excerpt, link), **Last check**, and **GitHub requests left** for the integration.
+- The state of each watch is kept in the storage of Home Assistant: no notification at the first check, after a restart or after a failed check. A recent state is reused at startup, which saves requests.
+- When several releases came out between two checks, they are all reported, and the keyword is searched in each of them.
+- Events `github_watch_new_release`, `github_watch_issue_closed`, `github_watch_issue_reopened` and `github_watch_keyword_found`, with the instruction and the links.
+- Notification through the chosen action (variables `title`, `message`, `url`) and/or `notify` entities, in English or French. When an issue is resolved the instruction is added, when it is not planned the notification says to read the last comments.
+- Action `github_watch.refresh` (some watches or all), diagnostics with the token and notification targets redacted, repairs when a watch is not found anymore or when the watches need more requests than GitHub allows without a token.
+
+#### Fixes
+
+- The tests run with Home Assistant 2026.10, the minimum version of the integration.
+
+#### Breaking changes
+
+- None
+
+### Français
+
+#### Nouveautés
+
+- Un appareil par veille, avec ses entités : **Dernière version** (tag, avec nom, lien, date, préversion et version précédente), **État** d'un ticket ou d'une pull request (`open`, `closed_completed`, `closed_not_planned`, `merged`, traduits) et ses **Commentaires**, **Mot-clé trouvé** (version, extrait de 200 caractères, lien), **Dernière vérification**, et **Requêtes GitHub restantes** pour l'intégration.
+- L'état de chaque veille est gardé dans le stockage de Home Assistant : pas de notification à la première vérification, après un redémarrage ou après une vérification en échec. Un état récent est réutilisé au démarrage, ce qui économise des requêtes.
+- Quand plusieurs versions sont sorties entre deux vérifications, elles sont toutes signalées, et le mot-clé est cherché dans chacune.
+- Événements `github_watch_new_release`, `github_watch_issue_closed`, `github_watch_issue_reopened` et `github_watch_keyword_found`, avec la consigne et les liens.
+- Notification par l'action choisie (variables `title`, `message`, `url`) et/ou des entités `notify`, en anglais ou en français. Pour un ticket résolu la consigne est ajoutée, pour un ticket non retenu la notification invite à lire les derniers commentaires.
+- Action `github_watch.refresh` (certaines veilles ou toutes), diagnostics avec le jeton et les destinataires masqués, réparations quand une veille est introuvable ou quand les veilles demandent plus de requêtes que GitHub n'en autorise sans jeton.
+
+#### Corrections
+
+- Les tests tournent avec Home Assistant 2026.10, la version minimale de l'intégration.
+
+#### Changements cassants
+
+- Aucun
+
 ## v0.0.2 (2026-12-14)
 
 ### English
